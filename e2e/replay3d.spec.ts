@@ -2,6 +2,8 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
+// Uses 2026 round 5: the only round with geometry and persisted telemetry for all five drivers the page loads.
+// 2024 round 8 (Monaco) cannot be populated: FastF1 fails to load its race session (KeyError 44).
 // The 3D replay draws with three.js on a WebGL canvas. Headless Chromium has no GPU, so it needs software GL.
 test.use({ launchOptions: { args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] } });
 
@@ -30,7 +32,7 @@ async function distinctColours(page: Page): Promise<number> {
 
 test("3D replay: the WebGL canvas renders a non-blank scene and is saved as a screenshot", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/race/2024/8/3d");
+  await page.goto("/race/2026/5/3d");
 
   // Phones, low-power devices and browsers without WebGL get a still poster; force the scene in that case.
   const canvas = page.locator(CANVAS);
@@ -47,5 +49,5 @@ test("3D replay: the WebGL canvas renders a non-blank scene and is saved as a sc
   await expect.poll(() => distinctColours(page), { timeout: 30_000 }).toBeGreaterThan(8);
 
   mkdirSync(SHOTS, { recursive: true });
-  await canvas.screenshot({ path: path.join(SHOTS, "replay3d-2024-r8-desktop.png") });
+  await canvas.screenshot({ path: path.join(SHOTS, "replay3d-2026-r5-desktop.png") });
 });
