@@ -26,6 +26,16 @@ const cellLabel = (k: string) => {
 };
 const f = (v: number | null | undefined, d = 3) => (v === null || v === undefined ? "n/a" : v.toFixed(d));
 
+/** The API documents calibration as a string, but a run can carry the per-key calibration dict (or {}) instead. Show what is there, never crash on it. */
+function calibrationLabel(v: unknown): string | null {
+  if (typeof v === "string") return v.trim() ? v : null;
+  if (v && typeof v === "object") {
+    const methods = [...new Set(Object.values(v).map((x) => (x as { method?: unknown } | null)?.method).filter((m): m is string => typeof m === "string"))];
+    return methods.length ? methods.join(", ") : null;
+  }
+  return null;
+}
+
 function Calibration({ results, cell }: { results: NonNullable<ModelPage["backtest"]>["results"]; cell: string }) {
   const c = useChartColours();
   const palette = [c.ink, "#E69F00", "#56B4E9"];
@@ -124,7 +134,8 @@ export function ModelPageView() {
   const cells = useMemo(() => (bt ? [...new Set(Object.values(bt.results).flatMap((r) => Object.keys(r)))] : []), [bt]);
   const [pick, setPick] = useState<string | null>(null);
   const cell = pick && cells.includes(pick) ? pick : cells[0];
-  const identity = q.data?.current_runs.some((r) => r.calibration?.startsWith("identity") || r.calibrated === false);
+  const identity = q.data?.current_runs.some((r) => calibrationLabel(r.calibration)?.startsWith("identity") || r.calibrated === false);
+  const chartReady = !!cell && !!bt && Object.values(bt.results).some((r) => r[cell]?.bins?.length);
 
   return (
     <VStack gap={4}>
@@ -141,7 +152,7 @@ export function ModelPageView() {
                     <thead><tr><th>Model</th><th>Size</th><th>Training rows</th><th>Calibration</th><th>Updated</th></tr></thead>
                     <tbody>
                       {q.data.current_runs.map((r) => (
-                        <tr key={r.id}><td>{r.model}</td><td>{r.size}</td><td>{r.context_rows.toLocaleString("en-GB")}</td><td>{r.calibration ?? "none"}</td><td>{r.updated.slice(0, 10)}</td></tr>
+                        <tr key={r.id}><td>{r.model}</td><td>{r.size}</td><td>{r.context_rows.toLocaleString("en-GB")}</td><td>{calibrationLabel(r.calibration) ?? "not available"}</td><td>{r.updated.slice(0, 10)}</td></tr>
                       ))}
                     </tbody>
                   </table>
@@ -167,8 +178,12 @@ export function ModelPageView() {
                   </SegmentedControl>
                   {cell ? (
                     <>
-                      <Calibration results={bt.results} cell={cell} />
-                      <Text color="secondary">Points on the dashed line mean a predicted 30% happens about 30% of the time. Below the line the model is overconfident.</Text>
+                      {chartReady ? (
+                        <>
+                          <Calibration results={bt.results} cell={cell} />
+                          <Text color="secondary">Points on the dashed line mean a predicted 30% happens about 30% of the time. Below the line the model is overconfident.</Text>
+                        </>
+                      ) : <Banner status="info" title="Calibration not available" description="The backtest has no reliability bins for this prediction yet, so there is no calibration chart to show." />}
                       <Metrics results={bt.results} cell={cell} />
                       {bt.per_season ? <PerSeasonChart perSeason={bt.per_season} cell={cell} /> : null}
                       {bt.skipped_models?.length ? <Text color="secondary">Skipped models: {bt.skipped_models.join(", ")}.</Text> : null}

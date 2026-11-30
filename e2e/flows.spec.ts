@@ -37,7 +37,7 @@ test("telemetry lab: scrubbing moves the map marker and the readout", async ({ p
 
 test("stewards: a question streams text and shows at least one citation chip", async ({ page }) => {
   await page.goto("/stewards");
-  await page.getByLabel("Your question").fill("What does Article 33.4 say?");
+  await page.getByLabel("Your question").fill("What is the minimum mass of an F1 car in the 2023 technical regulations?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   // A live answer takes ~30 s (rounds of search before composing), so the mock-speed 15 s expect timeout is too short.
   await expect(page.locator(".f1-chip").first()).toBeVisible({ timeout: 60_000 });
