@@ -41,19 +41,19 @@ type Maybe<T> = T | Pending;
 
 export const api = {
   trackMap: (y: number, r: number, scheme: MiniSectorScheme = "distance", signal?: AbortSignal) =>
-    getJson<TrackMapResponse>(`${race(y, r)}/track-map/`, { scheme }, signal),
+    getJson<TrackMapResponse>(`${race(y, r)}/track-map`, { scheme }, signal),
   miniSectors: (y: number, r: number, p: { drivers: string[]; lap?: string | number; scheme?: MiniSectorScheme; session?: string }, signal?: AbortSignal) =>
-    getJson<Maybe<MiniSectorsResponse>>(`${race(y, r)}/mini-sectors/`, { ...p }, signal),
+    getJson<Maybe<MiniSectorsResponse>>(`${race(y, r)}/mini-sectors`, { ...p }, signal),
   delta: (y: number, r: number, p: { ref: string; cmp: string; lap?: string | number; session?: string }, signal?: AbortSignal) =>
     getJson<Maybe<DeltaResponse>>(`${race(y, r)}/telemetry/delta/`, { ...p }, signal),
   /** Columnar telemetry. Decode in the worker (`Lib/api/v2/telemetryWorkerClient.ts`) for the lab; this is the plain fetch. */
   telemetry: (y: number, r: number, p: TelemetryParams, signal?: AbortSignal) =>
     getJson<ColumnarTelemetryResponse>(`${race(y, r)}/telemetry/`, { ...p, format: "columnar" }, signal),
 
-  raceChaos: (y: number, r: number, model?: string) => getJson<RaceChaos | ChaosPending>(`/api/chaos/races/${y}/${r}/`, { model }),
+  raceChaos: (y: number, r: number, model?: string) => getJson<RaceChaos | ChaosPending>(`/api/chaos/races/${y}/${r}`, { model }),
   raceDrivers: (y: number, r: number, model?: string) => getJson<DriversChaos | ChaosPending>(`/api/chaos/races/${y}/${r}/drivers/`, { model }),
   raceLaps: (y: number, r: number, target?: ChaosTarget, model?: string) =>
-    getJson<LapsChaos | ChaosPending>(`/api/chaos/races/${y}/${r}/laps/`, { target, model }),
+    getJson<LapsChaos | ChaosPending>(`/api/chaos/races/${y}/${r}/laps`, { target, model }),
   circuits: () => getJson<CircuitSummary[]>(`/api/chaos/circuits/`),
   circuitsSummary: () => getJson<CircuitsSummary>(`/api/chaos/circuits/summary/`),
   circuitHistory: (slug: string) => getJson<CircuitHistory>(`/api/chaos/circuits/${encodeURIComponent(slug)}/history/`),

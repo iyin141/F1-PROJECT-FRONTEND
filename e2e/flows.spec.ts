@@ -37,10 +37,11 @@ test("telemetry lab: scrubbing moves the map marker and the readout", async ({ p
 
 test("stewards: a question streams text and shows at least one citation chip", async ({ page }) => {
   await page.goto("/stewards");
-  await page.getByLabel("Your question").fill("What does Article 33.4 say?");
+  await page.getByLabel("Your question").fill("What is the minimum mass of an F1 car in the 2023 technical regulations?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.locator(".f1-chip").first()).toBeVisible();
-  await expect(page.getByText(/Based on the documents/)).toBeVisible();
+  // A live answer takes ~30 s (rounds of search before composing), so the mock-speed 15 s expect timeout is too short.
+  await expect(page.locator(".f1-chip").first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/Grounded in the sources/)).toBeVisible({ timeout: 60_000 }); // live wording; the mock answer says "Based on the documents"
   await page.locator(".f1-chip").first().click();
   await expect(page.getByRole("dialog")).toContainText("Evidence the answer rests on");
   await page.keyboard.press("Escape");
@@ -51,7 +52,7 @@ test("stewards: a dropped stream reconnects and still finishes", async ({ page }
   await page.goto("/stewards");
   await page.getByLabel("Your question").fill("drop the connection halfway");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByText(/Grounded in the sources/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Grounded in the sources/)).toBeVisible({ timeout: 60_000 });
 });
 
 test("chaos model page renders the calibration chart", async ({ page }) => {

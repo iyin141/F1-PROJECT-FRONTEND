@@ -286,7 +286,8 @@ export type ModelPage = {
     updated: string;
     calibrated: boolean | null;
     interval: string | null;
-    calibration: string | null;
+    /** A string in the documented shape; the backend can also send the per-key calibration dict. */
+    calibration: string | Record<string, unknown> | null;
   }[];
   backtest: {
     run_id: number;
