@@ -568,6 +568,20 @@
   }
 }
 
+/* Route change fade (components/animations/RouteTransition.tsx) */
+.route-fade {
+  animation: route-fade 0.18s ease-out both;
+}
+
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Fade-in utility for small panel entrances */
 .animate-fade-in {
   animation: fade-in 0.32s ease-out both;
