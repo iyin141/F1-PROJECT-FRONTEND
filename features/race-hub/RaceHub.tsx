@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
-import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
@@ -29,7 +28,7 @@ const HubTabs = dynamic(() => import("./components/HubTabs").then((m) => m.HubTa
 const DEFAULT_DRIVERS = ["VER", "NOR"];
 const MAX_DRIVERS = 4;
 
-export function RaceHub({ year, round }: { year: number; round: number }) {
+export function RaceHub({ year, round, title }: { year: number; round: number; title: React.ReactNode }) {
   const router = useRouter();
   const results = useRaceResults(year, round);
   const candidates = useMemo(() => {
@@ -54,10 +53,7 @@ export function RaceHub({ year, round }: { year: number; round: number }) {
   return (
     <VStack gap={4} padding={4} style={{ maxWidth: 1400, margin: "0 auto" }}>
       <HStack justify="between" align="center" wrap="wrap" gap={2}>
-        <VStack gap={0.5}>
-          <Heading level={1}>{year} round {round}</Heading>
-          <Text color="secondary">Pick a segment of the circuit to compare drivers there.</Text>
-        </VStack>
+        {title}
         <HStack gap={3} wrap="wrap">
           <Button label="Telemetry lab" variant="primary" href={`/race/${year}/${round}/telemetry?drivers=${selected.join(",")}&lap=fastest`} />
           <Link href={`/race/${year}/${round}/3d`}>3D replay</Link>
@@ -92,7 +88,10 @@ export function RaceHub({ year, round }: { year: number; round: number }) {
             )}
           </VStack>
         </Card>
-        <ChaosMeter year={year} round={round} />
+        {/* Fixed minimum height so the data-driven card does not shift the layout when it loads. */}
+        <div style={{ minHeight: 320 }}>
+          <ChaosMeter year={year} round={round} />
+        </div>
       </div>
 
       <HubTabs year={year} round={round} />
