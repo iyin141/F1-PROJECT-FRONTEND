@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, DM_Mono, DM_Sans } from "next/font/google";
+import { Bebas_Neue, DM_Mono, DM_Sans, Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 
 import { QueryProvider } from "@/_Stores/QueryProvider";
@@ -22,10 +22,18 @@ const dmSans = DM_Sans({
   weight: ["400", "500", "700"],
 });
 
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
 const dmMono = DM_Mono({
   variable: "--font-code-font",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -41,7 +49,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bebasNeue.variable} ${dmSans.variable} ${dmMono.variable} h-full antialiased`}
+      className={`${bebasNeue.variable} ${dmSans.variable} ${inter.variable} ${dmMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full bg-bg text-text" suppressHydrationWarning>

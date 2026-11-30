@@ -1,8 +1,6 @@
 /* Layer order shared with Astryx (v2 pages). Must stay above every @import. */
 @layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap");
-
 @import "tailwindcss";
 
 @theme inline {
@@ -142,8 +140,8 @@
     --team-sauber: 122 100% 39%;
 
     /* Typography */
-    --font-display: "Inter", system-ui, -apple-system, sans-serif;
-    --font-mono: "DM Mono", "JetBrains Mono", monospace;
+    --font-display: var(--font-inter), system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-code-font), "JetBrains Mono", monospace;
   }
 
   :root.dark {
