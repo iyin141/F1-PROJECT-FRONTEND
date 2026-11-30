@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@astryxdesign/core/Button";
@@ -17,8 +18,13 @@ import { isPending } from "@/Lib/api/v2/client";
 import { v2Queries } from "@/Lib/api/v2/queries";
 import { seriesFor } from "@/Lib/v2/palette";
 import { ChaosMeter } from "./components/ChaosMeter";
-import { HubTabs } from "./components/HubTabs";
 import { TrackMap, type SectorRange } from "./components/TrackMap";
+
+// Below the fold and pulls in ECharts: keep it out of the first-paint bundle (LCP on the hub).
+const HubTabs = dynamic(() => import("./components/HubTabs").then((m) => m.HubTabs), {
+  ssr: false,
+  loading: () => <div style={{ minHeight: 320 }} aria-busy="true" />,
+});
 
 const DEFAULT_DRIVERS = ["VER", "NOR"];
 const MAX_DRIVERS = 4;
