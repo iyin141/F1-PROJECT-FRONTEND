@@ -74,6 +74,14 @@ export const Sidebar = () => {
           ))}
         </div>
 
+        <Link href="/chaos" className={cn(linkBase, pathname.startsWith("/chaos") ? linkActive : linkInactive)}>
+          <Activity size={14} /> CHAOS
+        </Link>
+
+        <Link href="/stewards" className={cn(linkBase, pathname.startsWith("/stewards") ? linkActive : linkInactive)}>
+          <FileText size={14} /> STEWARDS
+        </Link>
+
         <div className="px-4 mt-6 mb-2 label-mono">External</div>
         <a
           href={(() => {
