@@ -57,7 +57,7 @@ export default function RootLayout({
         <MaintenanceNotice />
         <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
           <QueryProvider>
-            <div className="flex min-h-screen">
+            <div className="flex min-h-screen flex-col md:flex-row">
               <Sidebar />
               <div className="flex-1 min-w-0 md:pl-[15%]">
                 <RouteTransition>
