@@ -1,17 +1,20 @@
 "use client";
 
-import { AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
-import React from "react";
-import PageTransition from "./PageTransition";
+import React, { useRef } from "react";
 
+/**
+ * Fades the page in on client-side navigation (CSS only, no framer-motion in the root layout).
+ * The first render is not animated, so server-rendered content paints immediately.
+ */
 export default function RouteTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-
+  const first = useRef(pathname);
+  const animate = pathname !== first.current;
   return (
-    <AnimatePresence mode="popLayout" initial={false}>
-      <PageTransition key={pathname}>{children}</PageTransition>
-    </AnimatePresence>
+    <div key={pathname} className={animate ? "route-fade" : undefined}>
+      {children}
+    </div>
   );
 }
 
