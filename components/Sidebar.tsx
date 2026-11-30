@@ -5,6 +5,36 @@ import { usePathname, useParams } from "next/navigation";
 import { Home, CalendarDays, Flag, Activity, FileText } from "lucide-react";
 import { cn } from "@/Lib/utils";
 
+const API_DOCS_FALLBACK = "https://api.f1controlroomdocs.com/api/docs/";
+
+/** Phones: the sidebar is hidden, so a scrollable top bar carries the same main links. */
+const MobileNav = ({ pathname, year }: { pathname: string; year: number }) => {
+  const items = [
+    { href: "/", label: "HOME", active: pathname === "/" },
+    { href: `/season/${year}`, label: "SEASON", active: pathname.startsWith("/season") },
+    { href: `/race/${year}/1`, label: "RACES", active: pathname.startsWith("/race") },
+    { href: `/drivers?year=${year}`, label: "DRIVERS", active: pathname.startsWith("/drivers") },
+    { href: "/chaos", label: "CHAOS", active: pathname.startsWith("/chaos") },
+    { href: "/stewards", label: "STEWARDS", active: pathname.startsWith("/stewards") },
+  ];
+  return (
+    <nav aria-label="Main" className="md:hidden sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-border-subtle bg-panel px-2 py-2 scrollbar-none">
+      {items.map((i) => (
+        <Link
+          key={i.label}
+          href={i.href}
+          className={cn(
+            "shrink-0 rounded px-3 py-1.5 font-mono text-xs tracking-wider",
+            i.active ? "bg-panel-elev text-text" : "text-text-dim"
+          )}
+        >
+          {i.label}
+        </Link>
+      ))}
+    </nav>
+  );
+};
+
 export const Sidebar = () => {
   const pathname = usePathname();
   const params = useParams();
@@ -17,6 +47,8 @@ export const Sidebar = () => {
   const linkActive = "text-text bg-panel-elev border-l-2 border-red";
 
   return (
+    <>
+    <MobileNav pathname={pathname} year={currentYear} />
     <aside className="hidden md:flex md:fixed md:inset-y-0 md:left-0 md:w-[15%] flex-col border-r border-border-subtle bg-panel z-30">
       <div className="px-4 py-5 border-b border-border-subtle">
         <div className="flex flex-col">
@@ -57,6 +89,12 @@ export const Sidebar = () => {
           </svg>
           DRIVERS
         </Link>
+        <Link href="/chaos" className={cn(linkBase, pathname.startsWith("/chaos") ? linkActive : linkInactive)}>
+          <Activity size={14} /> CHAOS
+        </Link>
+        <Link href="/stewards" className={cn(linkBase, pathname.startsWith("/stewards") ? linkActive : linkInactive)}>
+          <FileText size={14} /> STEWARDS
+        </Link>
 
         <div className="px-4 mt-6 mb-2 label-mono">Season</div>
         <div className="px-4 pb-2">
@@ -74,19 +112,10 @@ export const Sidebar = () => {
           ))}
         </div>
 
-        <Link href="/chaos" className={cn(linkBase, pathname.startsWith("/chaos") ? linkActive : linkInactive)}>
-          <Activity size={14} /> CHAOS
-        </Link>
-
-        <Link href="/stewards" className={cn(linkBase, pathname.startsWith("/stewards") ? linkActive : linkInactive)}>
-          <FileText size={14} /> STEWARDS
-        </Link>
-
         <div className="px-4 mt-6 mb-2 label-mono">External</div>
         <a
           href={(() => {
-            const url = process.env.NEXT_PUBLIC_API_DOCS_URL;
-            if (!url) return "#";
+            const url = process.env.NEXT_PUBLIC_API_DOCS_URL || API_DOCS_FALLBACK;
             return url.startsWith("http://") || url.startsWith("https://")
               ? url
               : `http://${url}`;
@@ -100,5 +129,6 @@ export const Sidebar = () => {
       </nav>
 
     </aside>
+    </>
   );
 };
