@@ -116,7 +116,7 @@ export function TelemetryOverlay({ year, round, drivers, driverAId, driverBId, o
     return opts;
   }, [searchParams]);
 
-  const { data } = usePersistentTelemetryOverlay(year, round, driverAId ?? undefined, driverBId ?? undefined, lapA, lapB, session as any, options);
+  const { data, isFetching } = usePersistentTelemetryOverlay(year, round, driverAId ?? undefined, driverBId ?? undefined, lapA, lapB, session as any, options);
 
   const points = useMemo(() => normalizeOverlaySpeed(data, driverAId ?? "", driverBId ?? ""), [data, driverAId, driverBId]);
 
@@ -167,7 +167,7 @@ export function TelemetryOverlay({ year, round, drivers, driverAId, driverBId, o
             </div>
           </>
         ) : (
-          <div className="flex h-65 items-center justify-center border border-dashed border-border-subtle font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: 'hsl(var(--muted))' }}>Select two drivers to compare telemetry</div>
+          <div className="flex h-65 items-center justify-center border border-dashed border-border-subtle font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: 'hsl(var(--muted))' }}>{!driverAId || !driverBId ? "Select two drivers to compare telemetry" : isFetching ? "Fetching telemetry stream…" : "No telemetry for this selection"}</div>
         )}
       </div>
     </div>
