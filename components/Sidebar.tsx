@@ -18,13 +18,13 @@ const MobileNav = ({ pathname, year }: { pathname: string; year: number }) => {
     { href: "/stewards", label: "STEWARDS", active: pathname.startsWith("/stewards") },
   ];
   return (
-    <nav aria-label="Main" className="md:hidden sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-border-subtle bg-panel px-2 py-2 scrollbar-none">
+    <nav aria-label="Main" className="md:hidden sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-border-subtle bg-panel px-2 py-1 scrollbar-none">
       {items.map((i) => (
         <Link
           key={i.label}
           href={i.href}
           className={cn(
-            "shrink-0 rounded px-3 py-1.5 font-mono text-xs tracking-wider",
+            "shrink-0 rounded px-2.5 py-1 font-mono text-[11px] tracking-wider",
             i.active ? "bg-panel-elev text-text" : "text-text-dim"
           )}
         >
@@ -42,18 +42,18 @@ export const Sidebar = () => {
   const baseYear = new Date().getFullYear();
   const years = [baseYear, baseYear - 1, baseYear - 2];
 
-  const linkBase = "flex items-center gap-3 px-4 py-2 text-sm font-mono tracking-wider transition-colors";
+  const linkBase = "flex items-center gap-2.5 px-4 py-1.5 text-xs font-mono tracking-wider transition-colors";
   const linkInactive = "text-text-dim hover:text-text hover:bg-panel-elev";
   const linkActive = "text-text bg-panel-elev border-l-2 border-red";
 
   return (
     <>
     <MobileNav pathname={pathname} year={currentYear} />
-    <aside className="hidden md:flex md:fixed md:inset-y-0 md:left-0 md:w-[15%] flex-col border-r border-border-subtle bg-panel z-30">
-      <div className="px-4 py-5 border-b border-border-subtle">
+    <aside className="hidden md:flex md:fixed md:inset-y-0 md:left-0 md:w-44 flex-col border-r border-border-subtle bg-panel z-30">
+      <div className="px-4 py-3 border-b border-border-subtle">
         <div className="flex flex-col">
-          <img src="/Logo_icon.png" alt="F1 Control Room" className="  ml-[-7px]" />
-          <p className="font-mono text-[10px] text-text-dim mt-3 tracking-wider">All data is from the server</p>
+          <img src="/Logo_icon.png" alt="F1 Control Room" className="ml-[-5px] w-full max-w-[120px]" />
+          <p className="font-mono text-[10px] text-text-dim mt-2 tracking-wider">All data is from the server</p>
         </div>
       </div>
 
@@ -96,7 +96,7 @@ export const Sidebar = () => {
           <FileText size={14} /> STEWARDS
         </Link>
 
-        <div className="px-4 mt-6 mb-2 label-mono">Season</div>
+        <div className="px-4 mt-4 mb-1.5 label-mono">Season</div>
         <div className="px-4 pb-2">
           {years.map((y) => (
             <Link
@@ -112,7 +112,7 @@ export const Sidebar = () => {
           ))}
         </div>
 
-        <div className="px-4 mt-6 mb-2 label-mono">External</div>
+        <div className="px-4 mt-4 mb-1.5 label-mono">External</div>
         <a
           href={(() => {
             const url = process.env.NEXT_PUBLIC_API_DOCS_URL || API_DOCS_FALLBACK;
