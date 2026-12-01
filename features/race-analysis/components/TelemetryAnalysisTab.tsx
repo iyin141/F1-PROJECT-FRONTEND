@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Panel } from "@/components/Panel";
 import { TelemetryOverlay } from "./TelemetryOverlay";
 import { DriverTelemetryPanel } from "./DriverTelemetryPanel";
@@ -28,7 +28,7 @@ export function TelemetryAnalysisTab({
   year,
   round,
   session,
-  drivers,
+  drivers: entrants,
 }: {
   year: number;
   round: number;
@@ -38,6 +38,12 @@ export function TelemetryAnalysisTab({
   const [telemetryTab, setTelemetryTab] = useState<TelemetryTab>("ADVANCED");
   const { data: lapsData, isLoading } = useAllLaps(year, round, session);
   const sessionCovered = lapsData?.meta?.can_proceed ?? (!!lapsData && lapsData.data.length > 0);
+  // Practice line-ups differ from the race (FP1 rookies): offer only drivers who set laps in this session.
+  const drivers = useMemo(() => {
+    const ran = new Set((lapsData?.data ?? []).map((l: any) => String(l.driver_code ?? "").toUpperCase()));
+    const inSession = entrants.filter((d) => ran.has(d.code.toUpperCase()));
+    return inSession.length >= 2 ? inSession : entrants;
+  }, [lapsData, entrants]);
 
   const [driverAId, setDriverAId] = useState<string | null>(null);
   const [driverBId, setDriverBId] = useState<string | null>(null);
