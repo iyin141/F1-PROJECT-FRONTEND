@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { DriverSelect, type AnalysisDriverOption } from "@/features/race-analysis/components/DriverSelect";
 import { useResizeObserver } from "@/hooks/use-resize-observer";
 import { usePersistentTelemetryOverlay } from "@/hooks/usePersistentQuery";
@@ -274,17 +274,16 @@ export function DriverTelemetryPanel({
     return driverLaps.length ? (driverLaps.reduce((best: any, l: any) => l.timeMs < best.timeMs ? l : best).lap as number) : undefined;
   }, [driverBId, lapsData]);
 
-  const finalLapA = parsedLapNum ?? fastestLapA;
-  const finalLapB = parsedLapNum ?? fastestLapB;
+  // Empty box = each driver's fastest lap. A typed lap applies only to a driver who has it:
+  // outside the race lap numbers differ per driver (Q, practice).
+  const hasLap = (id: string | null, lap: number) =>
+    !!lapsData?.some((l: any) => l.driverId.toUpperCase() === id?.toUpperCase() && l.lap === lap);
+  const finalLapA = parsedLapNum != null && hasLap(driverAId, parsedLapNum) ? parsedLapNum : fastestLapA;
+  const finalLapB = parsedLapNum != null && hasLap(driverBId, parsedLapNum) ? parsedLapNum : fastestLapB;
 
   const lapDataA = useMemo(() => lapsData?.find((l: any) => l.driverId.toUpperCase() === driverAId?.toUpperCase() && l.lap === finalLapA), [lapsData, driverAId, finalLapA]);
   const lapDataB = useMemo(() => lapsData?.find((l: any) => l.driverId.toUpperCase() === driverBId?.toUpperCase() && l.lap === finalLapB), [lapsData, driverBId, finalLapB]);
 
-  useEffect(() => {
-    if (fastestLapA != null && lapInput.trim() === "") {
-      setLapInput(String(fastestLapA));
-    }
-  }, [fastestLapA]);
 
   const options = useMemo(() => {
     const opts: import("@/Lib/queryFunctions/analysis").TelemetryOverlayOptions = { stride: 4 };
@@ -421,11 +420,11 @@ export function DriverTelemetryPanel({
           <DriverSelect label="DRIVER B" value={driverBId} onChange={onDriverBChange} drivers={drivers} accent={colorB} />
           <label className="flex items-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em]" style={{ color: "hsl(var(--muted))" }}>LAP</span>
-            <input value={lapInput} onChange={(e) => setLapInput(e.target.value.replace(/[^0-9]/g, ""))} placeholder="e.g. 12" className="w-16 border border-border-subtle px-2 py-1 font-mono text-[11px] outline-none" style={{ backgroundColor: "hsl(var(--bg))", color: "hsl(var(--text))" }} />
+            <input value={lapInput} onChange={(e) => setLapInput(e.target.value.replace(/[^0-9]/g, ""))} placeholder="fastest" className="w-20 border border-border-subtle px-2 py-1 font-mono text-[11px] outline-none" style={{ backgroundColor: "hsl(var(--bg))", color: "hsl(var(--text))" }} />
           </label>
           {fastestLapA != null && (
-            <button onClick={() => setLapInput(String(fastestLapA))} className="border border-border-subtle px-2 py-1 font-mono text-[10px] transition-colors hover:border-blue-500" style={{ color: "hsl(var(--blue))" }}>
-              FASTEST A ({fastestLapA})
+            <button onClick={() => setLapInput("")} className="border border-border-subtle px-2 py-1 font-mono text-[10px] transition-colors hover:border-blue-500" style={{ color: "hsl(var(--blue))" }}>
+              FASTEST EACH (A {fastestLapA} · B {fastestLapB ?? "—"})
             </button>
           )}
           {activeTab === "SPEED" && (
