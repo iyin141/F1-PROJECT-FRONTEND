@@ -5,6 +5,16 @@ import type { AnalysisSessionName } from "@/types/api";
 // Every hook spreads one of these — no hardcoded staleTime/gcTime in hook files.
 // ---------------------------------------------------------------------------
 
+/**
+ * Current-season data changes after every session (results, standings, corrections), so it goes stale after
+ * 10 minutes and is refetched on the next page load; earlier seasons are stable for a day.
+ */
+export function freshness(year: number) {
+  return year >= new Date().getFullYear()
+    ? { staleTime: 10 * 60 * 1000, gcTime: 60 * 60 * 1000 }
+    : { staleTime: 86400000, gcTime: 86400000 };
+}
+
 export const cacheConfig = {
   /** Completed race data — never changes once available. */
   historical: {
@@ -20,7 +30,7 @@ export const cacheConfig = {
     staleTime: 5 * 60 * 1000,
     // Keep current season relatively short-lived, but avoid automatic refetchs
     gcTime: 10 * 60 * 1000,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnWindowFocus: false,
   },
 

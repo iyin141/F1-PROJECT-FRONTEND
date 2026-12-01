@@ -26,7 +26,7 @@ function makeQueryClient() {
         retry: 1,
         // Global defaults: 5m stale and no automatic refetches on mount/window focus
         staleTime: 5 * 60 * 1000,
-        refetchOnMount: false,
+        refetchOnMount: true, // refetch only when the data is stale
         refetchOnWindowFocus: false,
       },
     },
