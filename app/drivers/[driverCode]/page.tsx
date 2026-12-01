@@ -3,13 +3,15 @@ import { Skeleton } from "@/components/Skeleton";
 import { DriverRecordShell } from "@/features/driver-record/components/DriverRecordShell";
 
 type Props = {
-  params: { driverCode: string };
-  searchParams?: { year?: string };
+  params: Promise<{ driverCode: string }>;
+  searchParams?: Promise<{ year?: string }>;
 };
 
-export default function DriverRecordLegacyPage({ params, searchParams }: Props) {
-  const code = params.driverCode.toUpperCase();
-  const year = searchParams?.year ? Number(searchParams.year) : new Date().getFullYear();
+export default async function DriverRecordLegacyPage({ params, searchParams }: Props) {
+  const { driverCode } = await params;
+  const sp = (await searchParams) ?? {};
+  const code = driverCode.toUpperCase();
+  const year = sp.year ? Number(sp.year) : new Date().getFullYear();
 
   return (
     <Suspense fallback={<Skeleton />}>
