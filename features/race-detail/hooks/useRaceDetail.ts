@@ -18,7 +18,7 @@ import {
   fetchFullSession,
   fetchLapsAnalysis,
 } from "@/Lib/queryFunctions";
-import { queryKeys } from "@/Lib/queryKeys";
+import { freshness, queryKeys } from "@/Lib/queryKeys";
 import type { PracticeSessionName } from "@/types/api";
 import {
   adaptRaceDetail,
@@ -50,8 +50,7 @@ export function useRaceDetail(year: number, round: number, enabled = true) {
     queryFn: () => fetchRaceDetail(year, round, qc),
     select: (raw: RaceDetailResponse | undefined) => (raw ? adaptRaceDetail(raw, year) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -63,8 +62,7 @@ export function useRaceResults(year: number, round: number, enabled = true) {
     queryFn: () => fetchRaceResults(year, round, qc),
     select: (raw: RaceResultsResponse | undefined) => (raw ? adaptRaceResults(raw) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -76,8 +74,7 @@ export function useQualifyingResults(year: number, round: number, enabled = true
     queryFn: () => fetchQualifyingResults(year, round, qc),
     select: (raw: QualifyingResultsResponse | undefined) => (raw ? adaptQualifyingResults(raw) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -94,8 +91,7 @@ export function usePracticeResults(
     queryFn: () => fetchPracticeResults(year, round, session, qc),
     select: (raw: PracticeResultsResponse | undefined) => (raw ? adaptPracticeResults(raw) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -107,8 +103,7 @@ export function useSprintResults(year: number, round: number, enabled = true) {
     queryFn: () => fetchSprintResults(year, round, qc),
     select: (raw: SprintResultsResponse | undefined) => (raw ? adaptSprintResults(raw) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -120,8 +115,7 @@ export function useSprintShootoutResults(year: number, round: number, enabled = 
     queryFn: () => fetchSprintShootoutResults(year, round, qc),
     select: (raw: SprintShootoutResultsResponse | undefined) => (raw ? adaptSprintShootoutResults(raw) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -133,8 +127,7 @@ export function useRaceWeather(year: number, round: number, enabled = true) {
     queryFn: () => fetchUnifiedWeather(year, round, "R", qc),
     select: (raw: UnifiedWeatherResponse | undefined) => (raw ? adaptWeather(raw) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -146,8 +139,7 @@ export function useRaceIncidents(year: number, round: number, enabled = true) {
     queryFn: () => fetchUnifiedIncidents(year, round, "R", qc),
     select: (raw: UnifiedIncidentsResponse | undefined) => (raw ? adaptIncidents(raw) : undefined),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -158,8 +150,7 @@ export function useDrs(year: number, round: number, enabled = true) {
     queryKey: queryKeys.sessionData.byType(year, round, "drs"),
     queryFn: () => fetchUnifiedDrs(year, round, "R", qc),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -170,8 +161,7 @@ export function useTrackStatus(year: number, round: number, enabled = true) {
     queryKey: queryKeys.sessionData.byType(year, round, "track-status"),
     queryFn: () => fetchUnifiedTrackStatus(year, round, "R", qc),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 
@@ -182,8 +172,7 @@ export function useFullSession(year: number, round: number, enabled = true) {
     queryKey: queryKeys.fullSession.byRace(year, round),
     queryFn: () => fetchFullSession(year, round, { include: [], session: "R" }, qc),
     enabled: enabled && !isRestoring,
-    staleTime: 86400000,
-    gcTime: 86400000,
+    ...freshness(year),
   });
 }
 

@@ -15,8 +15,6 @@ export async function fetchDriverCareer(
   queryClient: QueryClient,
 ): Promise<DriverCareerResponse> {
   const key = queryKeys.driverStandings.career(driverCode);
-  const cached = queryClient.getQueryData<DriverCareerResponse>(key);
-  if (cached) return cached;
   const data = await getDriverCareer(driverCode);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -28,8 +26,6 @@ export async function fetchDriverSeason(
   queryClient: QueryClient,
 ): Promise<DriverSeasonBreakdownResponse> {
   const key = queryKeys.driverStandings.season(driverCode, year);
-  const cached = queryClient.getQueryData<DriverSeasonBreakdownResponse>(key);
-  if (cached) return cached;
   const data = await getDriverSeason(driverCode, year);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -40,8 +36,6 @@ export async function fetchDriversForSeason(
   queryClient: QueryClient,
 ): Promise<any> {
   const key = queryKeys.driverSearch.season(year);
-  const cached = queryClient.getQueryData<any>(key);
-  if (cached) return cached;
   const data = await getDriversForSeason(year);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -53,8 +47,6 @@ export async function fetchDriversByName(
   queryClient: QueryClient,
 ): Promise<any> {
   const key = queryKeys.driverSearch.byName(q, year);
-  const cached = queryClient.getQueryData<any>(key);
-  if (cached) return cached;
   const data = await searchDriversByName(q, year);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;

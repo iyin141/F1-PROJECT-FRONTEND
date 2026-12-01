@@ -29,8 +29,6 @@ export async function fetchSeasonSchedule(
   queryClient: QueryClient,
 ): Promise<SeasonScheduleResponse> {
   const key = queryKeys.schedule.season(year);
-  const cached = queryClient.getQueryData<SeasonScheduleResponse>(key);
-  if (cached) return cached;
   const data = await getSeasonSchedule(year);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -41,8 +39,6 @@ export async function fetchDriverStandings(
   queryClient: QueryClient,
 ): Promise<DriverStandingsResponse> {
   const key = queryKeys.driverStandings.grid(year);
-  const cached = queryClient.getQueryData<DriverStandingsResponse>(key);
-  if (cached) return cached;
   const data = await getDriverStandings(year);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -53,8 +49,6 @@ export async function fetchConstructorStandings(
   queryClient: QueryClient,
 ): Promise<ConstructorStandingsResponse> {
   const key = queryKeys.constructorStandings.year(year);
-  const cached = queryClient.getQueryData<ConstructorStandingsResponse>(key);
-  if (cached) return cached;
   const data = await getConstructorStandings(year);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -66,8 +60,6 @@ export async function fetchRaceDetail(
   queryClient: QueryClient,
 ): Promise<RaceDetailResponse> {
   const key = queryKeys.raceResults.detail(year, round);
-  const cached = queryClient.getQueryData<RaceDetailResponse>(key);
-  if (cached) return cached;
   const data = await getRaceDetail(year, round);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -79,8 +71,6 @@ export async function fetchRaceResults(
   queryClient: QueryClient,
 ): Promise<RaceResultsResponse> {
   const key = queryKeys.raceResults.session(year, round, "R");
-  const cached = queryClient.getQueryData<RaceResultsResponse>(key);
-  if (cached) return cached;
   const data = await getRaceResults(year, round);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -92,8 +82,6 @@ export async function fetchRaceWeekend(
   queryClient: QueryClient,
 ): Promise<RaceWeekendResponse> {
   const key = queryKeys.raceResults.weekend(year, round);
-  const cached = queryClient.getQueryData<RaceWeekendResponse>(key);
-  if (cached) return cached;
   const data = await getRaceWeekend(year, round);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -105,8 +93,6 @@ export async function fetchQualifyingResults(
   queryClient: QueryClient,
 ): Promise<QualifyingResultsResponse> {
   const key = queryKeys.raceResults.qualifying(year, round);
-  const cached = queryClient.getQueryData<QualifyingResultsResponse>(key);
-  if (cached) return cached;
   const data = await getQualifyingResults(year, round);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -119,8 +105,6 @@ export async function fetchPracticeResults(
   queryClient: QueryClient,
 ): Promise<PracticeResultsResponse> {
   const key = queryKeys.raceResults.session(year, round, session);
-  const cached = queryClient.getQueryData<PracticeResultsResponse>(key);
-  if (cached) return cached;
   const data = await getPracticeResults(year, round, session);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -132,8 +116,6 @@ export async function fetchSprintResults(
   queryClient: QueryClient,
 ): Promise<SprintResultsResponse> {
   const key = queryKeys.raceResults.session(year, round, "S");
-  const cached = queryClient.getQueryData<SprintResultsResponse>(key);
-  if (cached) return cached;
   const data = await getSprintResults(year, round);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -145,8 +127,6 @@ export async function fetchSprintShootoutResults(
   queryClient: QueryClient,
 ): Promise<SprintShootoutResultsResponse> {
   const key = queryKeys.raceResults.session(year, round, "SQ");
-  const cached = queryClient.getQueryData<SprintShootoutResultsResponse>(key);
-  if (cached) return cached;
   const data = await getSprintShootoutResults(year, round);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;

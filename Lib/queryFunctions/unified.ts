@@ -30,8 +30,6 @@ export async function fetchUnifiedWeather(
   const norm = normalizeSessionForApi(session) ?? session;
   const baseKey = queryKeys.sessionData.byType(year, round, "weather", norm);
   const key = perLap ? ([...baseKey, "per_lap"] as const) : baseKey;
-  const cached = queryClient.getQueryData<UnifiedWeatherResponse>(key as any);
-  if (cached) return cached;
   const data = await getUnifiedWeather(year, round, norm, perLap);
   queryClient.setQueryData(key as any, data, { updatedAt: Date.now() });
   return data;
@@ -45,8 +43,6 @@ export async function fetchUnifiedIncidents(
 ): Promise<UnifiedIncidentsResponse> {
   const norm = normalizeSessionForApi(session) ?? session;
   const key = queryKeys.sessionData.byType(year, round, "incidents", norm);
-  const cached = queryClient.getQueryData<UnifiedIncidentsResponse>(key);
-  if (cached) return cached;
   const data = await getUnifiedIncidents(year, round, norm);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -62,8 +58,6 @@ export async function fetchUnifiedPositions(
 ): Promise<UnifiedPositionsResponse> {
   const norm = normalizeSessionForApi(session) ?? session;
   const key = queryKeys.replayPositions(year, round, norm);
-  const cached = queryClient.getQueryData<UnifiedPositionsResponse>(key);
-  if (cached) return cached;
   const data = await getUnifiedPositions(year, round, norm, sample, limit);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -77,8 +71,6 @@ export async function fetchUnifiedPitStops(
 ): Promise<UnifiedPitStopsResponse> {
   const norm = normalizeSessionForApi(session) ?? session;
   const key = queryKeys.replayPitStops(year, round, norm);
-  const cached = queryClient.getQueryData<UnifiedPitStopsResponse>(key);
-  if (cached) return cached;
   const data = await getUnifiedPitStops(year, round, norm);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -92,8 +84,6 @@ export async function fetchUnifiedDrs(
 ): Promise<UnifiedDrsResponse> {
   const norm = normalizeSessionForApi(session) ?? session;
   const key = queryKeys.sessionData.byType(year, round, "drs", norm);
-  const cached = queryClient.getQueryData<UnifiedDrsResponse>(key);
-  if (cached) return cached;
   const data = await getUnifiedDrs(year, round, norm);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -107,8 +97,6 @@ export async function fetchUnifiedTrackStatus(
 ): Promise<UnifiedTrackStatusResponse> {
   const norm = normalizeSessionForApi(session) ?? session;
   const key = queryKeys.sessionData.byType(year, round, "track-status", norm);
-  const cached = queryClient.getQueryData<UnifiedTrackStatusResponse>(key);
-  if (cached) return cached;
   const data = await getUnifiedTrackStatus(year, round, norm);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
   return data;
@@ -121,8 +109,6 @@ export async function fetchFullSession(
   queryClient: QueryClient,
 ): Promise<FullSessionResponse> {
   const key = queryKeys.fullSession.byRace(year, round);
-  const cached = queryClient.getQueryData<FullSessionResponse>(key);
-  if (cached) return cached;
   const safeParams = params ? { ...params, session: params.session ? normalizeSessionForApi(params.session) ?? params.session : undefined } : undefined;
   const data = await getFullSession(year, round, safeParams);
   queryClient.setQueryData(key, data, { updatedAt: Date.now() });
