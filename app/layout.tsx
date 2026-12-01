@@ -5,7 +5,6 @@ import { ThemeProvider } from "next-themes";
 import { QueryProvider } from "@/_Stores/QueryProvider";
 import { Sidebar } from "@/components/Sidebar";
 import { NavigationProgress } from "@/components/NavigationProgress";
-import { MaintenanceNotice } from "@/components/MaintenanceNotice";
 import RouteTransition from "@/components/animations/RouteTransition";
 
 import "./globals.css";
@@ -54,12 +53,11 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-bg text-text" suppressHydrationWarning>
         <NavigationProgress />
-        <MaintenanceNotice />
         <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
           <QueryProvider>
             <div className="flex min-h-screen flex-col md:flex-row">
               <Sidebar />
-              <div className="flex-1 min-w-0 md:pl-[15%]">
+              <div className="flex-1 min-w-0 md:pl-44">
                 <RouteTransition>
                   {children}
                 </RouteTransition>
