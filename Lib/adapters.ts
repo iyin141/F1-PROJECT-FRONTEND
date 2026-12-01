@@ -69,14 +69,20 @@ import type { DriverCareerResponse, DriverSeasonBreakdownResponse } from "@/type
 // ---------------------------------------------------------------------------
 
 /** Match an API "First Last" string against the DRIVERS static list. */
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
 function findDriver(name: string, constructor?: string): Driver | undefined {
-  const lower = name.toLowerCase().trim();
-  const found = DRIVERS.find(
-    (d) =>
-      `${d.firstName} ${d.lastName}`.toLowerCase() === lower ||
-      d.lastName.toLowerCase() === lower ||
-      d.code.toLowerCase() === lower,
-  );
+  const lower = fold(name);
+  const words = lower.split(/\s+/);
+  const found =
+    DRIVERS.find(
+      (d) =>
+        fold(`${d.firstName} ${d.lastName}`) === lower ||
+        fold(d.lastName) === lower ||
+        d.code.toLowerCase() === lower,
+    ) ??
+    // Jolpica gives full given names ("Andrea Kimi Antonelli"): first name among the words, last name at the end.
+    DRIVERS.find((d) => lower.endsWith(` ${fold(d.lastName)}`) && words.includes(fold(d.firstName).split(" ")[0]));
   
   if (!found) return undefined;
   
@@ -93,9 +99,10 @@ function findDriver(name: string, constructor?: string): Driver | undefined {
 function stubDriver(name: string, constructor?: string): Driver {
   const parts = name.trim().split(" ");
   const resolvedTeam = constructor ? (findTeam(constructor)?.id ?? "haas") : "haas";
+  const code = fold(parts.at(-1) ?? "UNK").slice(0, 3).toUpperCase();
   return {
-    id: name.toLowerCase().replace(/\s+/g, "-"),
-    code: (parts.at(-1) ?? "UNK").slice(0, 3).toUpperCase(),
+    id: code, // ids are driver codes everywhere else (laps, telemetry); a name slug never matches them
+    code,
     number: 0,
     firstName: parts[0] ?? "",
     lastName: parts.slice(1).join(" ") ?? "",
