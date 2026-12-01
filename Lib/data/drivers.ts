@@ -56,6 +56,11 @@ export const DRIVERS: Driver[] = [
   { id: "HUL", code: "HUL", number: 27, firstName: "Nico",      lastName: "Hülkenberg", team: "sauber" },
   { id: "BOR", code: "BOR", number: 5,  firstName: "Gabriel",   lastName: "Bortoleto",  team: "sauber" },
 
+  // 2026 entries
+  { id: "LIN", code: "LIN", number: 41, firstName: "Arvid",     lastName: "Lindblad",   team: "rb" },
+  { id: "COL", code: "COL", number: 43, firstName: "Franco",    lastName: "Colapinto",  team: "alpine" },
+  { id: "CAM", code: "CAM", number: 51, firstName: "Rafael",    lastName: "Camara",     team: "haas" },
+
   // Retained for historical data resolution (2024/2025 stints)
   { id: "PER", code: "PER", number: 11, firstName: "Sergio",    lastName: "Pérez",      team: "red-bull" },
   { id: "SAR", code: "SAR", number: 2,  firstName: "Logan",     lastName: "Sargeant",   team: "williams" },
