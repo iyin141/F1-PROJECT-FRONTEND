@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { Component, useMemo, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { line } from "d3-shape";
 import { Button } from "@astryxdesign/core/Button";
@@ -59,6 +59,13 @@ function Poster({ geometry }: { geometry: TrackMapResponse }) {
   );
 }
 
+/** If WebGL cannot start (no GPU, blocked driver), show the still picture instead of failing the whole page. */
+class SceneBoundary extends Component<{ fallback: React.ReactNode; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
 export function Replay3D({ year, round }: { year: number; round: number }) {
   const capability = useCapability();
   const reduced = usePrefersReducedMotion();
@@ -86,7 +93,14 @@ export function Replay3D({ year, round }: { year: number; round: number }) {
         ) : !geometry.data || !sectors || capability === "checking" ? (
           <OrbStatus phase="searching" message={sectorsQ.data && isPending(sectorsQ.data) ? "Building the circuit data for this race" : "Loading the circuit"} />
         ) : show3d ? (
-          <Scene geometry={geometry.data} sectors={sectors} series={series} reducedMotion={reduced} />
+          <SceneBoundary fallback={
+            <VStack gap={3}>
+              <Poster geometry={geometry.data} />
+              <Text>This browser could not start WebGL, so the 3D view is not available here. The still picture shows the circuit instead.</Text>
+            </VStack>
+          }>
+            <Scene geometry={geometry.data} sectors={sectors} series={series} reducedMotion={reduced} />
+          </SceneBoundary>
         ) : (
           <VStack gap={3}>
             <Poster geometry={geometry.data} />
