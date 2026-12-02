@@ -13,6 +13,8 @@ import { useDriverSearch } from "@/features/drivers-hub/hooks/useDrivers";
 import { useNavStore } from "@/_Stores/navStore";
 import { NationalityFlag } from "@/_Components/ui/NationalityFlag";
 import { DriverTilt } from "@/components/effects/DriverTilt";
+import { allPortraits, portraitOf } from "@/Lib/data/portraits";
+import { PhotoCredit } from "@/components/PhotoCredit";
 import type { Driver, DriverStanding } from "@/types/ui";
 
 function dedupeDrivers(drivers: Driver[]) {
@@ -225,7 +227,11 @@ export function DriversHubPage({ year }: DriversHubPageProps) {
                         <span className="truncate">{teamInfo?.shortName ?? driver.team}</span>
                       </span>
                       <span className="flex items-end justify-between gap-2 px-3 pb-3 pt-2">
-                        <span className="min-w-0">
+                        {portraitOf(driver.code) ? (
+                          <img src={portraitOf(driver.code)!.src} alt="" width={44} height={56} loading="lazy"
+                            className="h-14 w-11 shrink-0 self-center rounded-sm object-cover object-top" />
+                        ) : null}
+                        <span className="min-w-0 flex-1">
                           <span className="block truncate text-[16px] font-semibold leading-[22px] text-text">{driver.firstName} {driver.lastName}</span>
                           {st ? (
                             <span className="block font-mono text-[11px] tabular-nums text-text-dim">
@@ -247,6 +253,19 @@ export function DriversHubPage({ year }: DriversHubPageProps) {
           </div>
         )}
       </Panel>
+
+      <details className="mt-6 border border-border-subtle bg-panel px-4 py-3">
+        <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-wider text-text-dim">Photo credits</summary>
+        <p className="mt-2 text-xs text-text-dim">Driver photos come from Wikimedia Commons under the licences shown; each links to its source file.</p>
+        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+          {allPortraits().map(([code, p]) => (
+            <li key={code} className="flex gap-2">
+              <span className="w-10 shrink-0 font-mono text-[10px] text-text">{code}</span>
+              <PhotoCredit p={p} />
+            </li>
+          ))}
+        </ul>
+      </details>
 
     </main>
   );
