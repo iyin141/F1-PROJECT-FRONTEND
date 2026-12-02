@@ -12,6 +12,7 @@ import { Stat } from "@/components/v2/Stat";
 import { useRaceIncidents, useRaceResults, useRaceWeather } from "@/features/race-detail/hooks/useRaceDetail";
 import { useRacePositions, useTyreStrategy } from "@/features/race-analysis/hooks/useRaceAnalysis";
 import { COMPOUND_COLOURS, seriesFor } from "@/Lib/v2/palette";
+import { TEAMS } from "@/Lib/data/drivers";
 import { Echart, useChartColours } from "./Echart";
 import type { LapWindow } from "./ChaosMeter";
 
@@ -43,7 +44,7 @@ function Results({ year, round }: { year: number; round: number }) {
         <tbody>
           {data.map((r) => (
             <tr key={r.driver.code + r.position}>
-              <td>{r.position}</td><td>{r.driver.code}</td><td>{r.driver.team}</td><td>{r.startGrid}</td><td>{stintsOf.get(r.driver.code.toUpperCase()) ?? ""}</td><td>{r.laps}</td>
+              <td>{r.position}</td><td>{r.driver.code}</td><td>{TEAMS[r.driver.team as keyof typeof TEAMS]?.shortName ?? r.driver.team}</td><td>{r.startGrid}</td><td>{stintsOf.get(r.driver.code.toUpperCase()) ?? ""}</td><td>{r.laps}</td>
               <td>{r.gap ?? r.time ?? r.status}</td><td>{r.points}</td>
             </tr>
           ))}

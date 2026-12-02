@@ -110,6 +110,13 @@ function stubDriver(name: string, constructor?: string): Driver {
   };
 }
 
+/** A row's own `constructor` string. Every JS object inherits `.constructor` (the Object function), so reading
+ *  `r.constructor ?? r.team` on a row without that field returned a function and every team fell back to Haas. */
+function ownConstructor(r: object): string | undefined {
+  const v = Object.prototype.hasOwnProperty.call(r, "constructor") ? (r as { constructor?: unknown }).constructor : undefined;
+  return typeof v === "string" ? v : undefined;
+}
+
 /** Match an API constructor string against the TEAMS static map. */
 function findTeam(constructor: string): Team | undefined {
   if (!constructor || typeof constructor !== "string") return undefined;
@@ -553,7 +560,7 @@ export function adaptRaceDetail(res: RaceDetailResponse, year: number): Race {
 export function adaptRaceResults(res: RaceResultsResponse): RaceResult[] {
   const results = Array.isArray(res) ? res : (res?.data ?? res?.results?.race ?? res?.race ?? []);
   return results.map((r) => {
-    const constructor = r.constructor ?? r.team ?? "";
+    const constructor = ownConstructor(r) ?? r.team ?? "";
     const driver = findDriver(r.driver_name, constructor) ?? stubDriver(r.driver_name, constructor);
     return {
       position: r.position === 0 || r.position === null ? "DNF" : r.position,
@@ -573,7 +580,7 @@ export function adaptRaceResults(res: RaceResultsResponse): RaceResult[] {
 export function adaptBundledQualifyingResults(res: RaceResultsResponse): QualifyingResult[] {
   const results = Array.isArray(res) ? [] : (res?.qualifying ?? res?.results?.qualifying ?? []);
   return results.map((r) => {
-    const constructor = r.constructor ?? r.team ?? "";
+    const constructor = ownConstructor(r) ?? r.team ?? "";
     const driver = findDriver(r.driver_name, constructor) ?? stubDriver(r.driver_name, constructor);
     const q1Ms = parseTimeMs(r.q1_time ?? null);
     const q2Ms = parseTimeMs(r.q2_time ?? null);
@@ -594,7 +601,7 @@ export function adaptBundledQualifyingResults(res: RaceResultsResponse): Qualify
 export function adaptQualifyingResults(res: QualifyingResultsResponse): QualifyingResult[] {
   const rows = Array.isArray(res) ? res : (res?.data ?? res?.results ?? res?.qualifying ?? []);
   return rows.map((r) => {
-    const constructor = r.constructor ?? r.team ?? "";
+    const constructor = ownConstructor(r) ?? r.team ?? "";
     const driver = findDriver(r.driver_name, constructor) ?? stubDriver(r.driver_name, constructor);
     const q1Ms = parseTimeMs(r.q1_time ?? null);
     const q2Ms = parseTimeMs(r.q2_time ?? null);
@@ -616,7 +623,7 @@ export function adaptPracticeResults(res: PracticeResultsResponse): PracticeResu
   const results = Array.isArray(res) ? res : (res?.practice ?? res?.results ?? []);
   return results.map((r) => {
     const driverName = r.driver_name ?? r.driver_code ?? "";
-    const constructor = r.constructor ?? r.team ?? "";
+    const constructor = ownConstructor(r) ?? r.team ?? "";
     const driver = findDriver(driverName, constructor) ?? stubDriver(driverName, constructor);
     const bestRaw = r.best_lap ?? r.lap_time ?? null;
     const bestLapMs = parseTimeMs(bestRaw);
@@ -673,7 +680,7 @@ export function adaptSprintShootoutResults(res: SprintShootoutResultsResponse): 
 export function adaptDriverStandings(res: DriverStandingsResponse): DriverStanding[] {
   const list = res?.drivers ?? res?.standings ?? [];
   return list.map((s) => {
-    const constructor = s.constructor ?? "";
+    const constructor = ownConstructor(s) ?? "";
     const driver = findDriver(s.driver_name, constructor) ?? stubDriver(s.driver_name, constructor);
 
     return { position: s.position, driver, points: s.points, wins: s.wins, podiums: 0 };
@@ -685,7 +692,7 @@ export function adaptConstructorStandings(
 ): ConstructorStanding[] {
   const list = res?.constructors ?? res?.standings ?? [];
   return list.map((s) => {
-    const name = s.constructor_name ?? s.constructor ?? "";
+    const name = s.constructor_name ?? ownConstructor(s) ?? "";
     const team = findTeam(name) ?? stubTeam(name);
     return { position: s.position, team, points: s.points, wins: s.wins ?? 0 };
   });
@@ -837,10 +844,10 @@ export function adaptStints(res: StintsAnalysisResponse): Stint[] {
 
 export function adaptTyreStrategy(res: TyreStrategyResponse): Stint[] {
   return res.data
-    .filter((r) => !!r.driver)
+    .filter((r) => !!(r.driver_code ?? r.driver))
     .map((r) => ({
-      driverId: r.driver!,
-      stintNumber: r.stint,
+      driverId: (r.driver_code ?? r.driver)!,
+      stintNumber: r.stint_number ?? r.stint ?? 0,
       startLap: r.lap_start,
       endLap: r.lap_end,
       compound: (r.compound?.toLowerCase() ?? "medium") as Compound,

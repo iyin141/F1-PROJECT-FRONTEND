@@ -3,7 +3,10 @@ import type { AnalysisSessionName, ResponseMeta } from "@/types/api";
 // Endpoint 11: GET /api/analysis/races/<year>/<round>/tyre-strategy/
 export type TyreStrategyRow = {
   driver?: string | null;
-  stint: number;
+  /** What the API actually sends; `driver` and `stint` are older names. */
+  driver_code?: string | null;
+  stint?: number;
+  stint_number?: number;
   compound: string;
   lap_start: number;
   lap_end: number;
