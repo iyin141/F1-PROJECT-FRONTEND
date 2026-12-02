@@ -61,7 +61,7 @@ export function TelemetryLab({ year, round, params }: { year: number; round: num
     queries: drivers.map((d) => ({
       queryKey: ["v2", "telemetry", year, round, d, lap, startM, endM],
       queryFn: () => loadTelemetry(year, round, {
-        driver: d, lap: lap ?? undefined, start_m: startM ?? undefined, end_m: endM ?? undefined, channels: [...LAB_CHANNELS],
+        driver: d, lap: lap ?? "fastest", start_m: startM ?? undefined, end_m: endM ?? undefined, channels: [...LAB_CHANNELS],
       }),
       staleTime: Infinity,
       meta: { persist: false },
