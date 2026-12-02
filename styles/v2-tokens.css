@@ -4,7 +4,7 @@
  * Rule: F1 red appears only through --color-accent (primary actions) and --f1-live (live states).
  */
 .v2 {
-  --f1-font-display: var(--font-f1-display), "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f1-font-display: var(--font-archivo), "Arial Narrow", sans-serif;
   --f1-live: #e10600;
   --f1-grid-opacity: 0.08;            /* chart gridlines */
   --f1-sector-fastest: #a855f7;
@@ -13,12 +13,17 @@
   --f1-focus-ring: 2px solid var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
+/* The neutral theme re-sets Figtree for coarse-pointer screens under 1024px; unlayered, this wins everywhere. */
+.v2 [data-astryx-theme] {
+  --font-family-heading: var(--font-archivo, "Archivo"), "Arial Narrow", system-ui, sans-serif;
+  --font-family-body: var(--font-lato, "Lato"), system-ui, -apple-system, sans-serif;
+}
 .v2 h1, .v2 h2, .v2 .f1-display {
   font-family: var(--f1-font-display);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
-.v2 .f1-num { font-family: var(--f1-font-display); font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1; }
+.v2 .f1-num { font-family: var(--f1-font-display); font-stretch: 75%; /* condensed, timing-screen numbers */ font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1; }
 @keyframes f1-live-pulse { 50% { opacity: 0.35; } }
 .v2 .f1-live-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--f1-live); animation: f1-live-pulse 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .v2 .f1-live-dot { animation: none; } }
@@ -66,3 +71,30 @@
   background: var(--color-background-surface); color: var(--color-text-primary); font: inherit; }
 .v2 .f1-select { width: auto; padding: 6px 10px; }
 .v2 .f1-turn-q { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 14px; background: var(--color-background-muted); }
+
+/* Hub tabs scroll sideways on phones instead of wrapping. */
+.v2 .f1-tabs-scroll { overflow-x: auto; scrollbar-width: none; }
+.v2 .f1-tabs-scroll::-webkit-scrollbar { display: none; }
+.v2 .f1-eyebrow { font-family: var(--font-spline-mono, monospace); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-secondary); }
+
+/* Stewards: chat plus a source column at 1024 px and up. */
+.v2 .f1-stewards { max-width: 1320px; margin: 0 auto; }
+@media (min-width: 1024px) {
+  .v2 .f1-stewards { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 8px; align-items: start; }
+  .v2 .f1-stewards-aside { position: sticky; top: 16px; padding: 16px 16px 16px 0; }
+}
+.v2 .f1-cite-card { padding: 16px; border: 1px solid var(--color-border-emphasized); border-radius: var(--radius-container); background: var(--color-background-surface); }
+
+/* 3D replay: canvas plus timing tower; the tower drops below the canvas under 1024 px. */
+.v2 .f1-replay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 1024px) { .v2 .f1-replay { grid-template-columns: minmax(0, 1fr) 240px; } }
+.v2 .f1-tower { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--color-border-emphasized); border-radius: var(--radius-container); background: var(--color-background-surface); }
+.v2 .f1-tower ol { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.v2 .f1-tower button { display: grid; grid-template-columns: 24px 4px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--radius-element);
+  background: transparent; color: var(--color-text-primary); font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background 100ms ease-out; }
+.v2 .f1-tower button:hover { background: var(--color-background-muted); }
+.v2 .f1-tower button[aria-pressed="true"] { border-color: var(--color-text-primary); }
+.v2 .f1-tower button:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+.v2 .f1-tower-sw { width: 4px; height: 16px; border-radius: 1px; }
+.v2 .f1-tower-code { font-weight: 700; letter-spacing: 0.04em; }
+.v2 .f1-tower [data-gap] { color: var(--color-text-secondary); font-size: 12px; }

@@ -25,7 +25,7 @@ export function SessionSelector({
   drivers,
 }: SessionSelectorProps) {
   return (
-    <div className="sticky top-0 z-20 flex h-[44px] w-auto items-center justify-between border-b border-border-subtle bg-[#0A0A0F]">
+    <div className="sticky top-0 z-20 flex h-[44px] w-auto items-center justify-between border-b border-border-subtle bg-bg">
       <div className="flex h-full items-center">
         {availableSessions.map((s) => {
           const isActive = s.code === value;
@@ -37,7 +37,7 @@ export function SessionSelector({
               className="flex h-full items-center px-6 font-mono text-[11px] uppercase tracking-wider outline-none transition-colors"
               style={{
                 backgroundColor: isActive ? "#E10600" : "transparent",
-                color: isActive ? "#FFFFFF" : "rgba(255,255,255,0.35)",
+                color: isActive ? "#FFFFFF" : "hsl(var(--text) / 0.35)",
               }}
             >
               {s.label}

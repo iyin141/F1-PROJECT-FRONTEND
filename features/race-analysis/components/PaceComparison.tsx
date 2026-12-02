@@ -196,15 +196,15 @@ export const PaceComparison = ({
 
     const styleAxes = () => {
       svg.selectAll(".domain").remove();
-      svg.selectAll(".tick line").attr("stroke", "rgba(255,255,255,0.04)");
-      svg.selectAll(".tick text").attr("fill", "rgba(255,255,255,0.35)").attr("font-size", 10).attr("font-family", "var(--font-mono)");
+      svg.selectAll(".tick line").attr("stroke", "hsl(var(--text) / 0.04)");
+      svg.selectAll(".tick text").attr("fill", "hsl(var(--text) / 0.35)").attr("font-size", 10).attr("font-family", "var(--font-mono)");
     };
     styleAxes();
 
     g.append("text")
       .attr("x", -40)
       .attr("y", innerHeight + 15)
-      .attr("fill", "rgba(255,255,255,0.35)")
+      .attr("fill", "hsl(var(--text) / 0.35)")
       .attr("font-size", 9)
       .attr("font-family", "var(--font-mono)")
       .text("FASTER ↓");
@@ -373,7 +373,7 @@ export const PaceComparison = ({
         return;
       }
       
-      let html = `<div class="font-bold mb-1 border-b border-white/10 pb-1">Lap ${hoveredLap}</div>`;
+      let html = `<div class="font-bold mb-1 border-b border-text/10 pb-1">Lap ${hoveredLap}</div>`;
       let hasData = false;
       
       if (chart.kind === "compare") {
@@ -382,8 +382,8 @@ export const PaceComparison = ({
           if (l && (l.timeSec !== null || l.outlierTimeSec !== null)) {
             hasData = true;
             const time = l.timeSec ?? l.outlierTimeSec;
-            const outStr = l.isOutlier ? " <span class='text-white/40 text-[9px]'>(OUTLIER)</span>" : "";
-            html += `<div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:${tr.color}"></span><span class="text-white/70">${tr.code}:</span> <span>${secondsToHMS(time, true)}${outStr}</span></div>`;
+            const outStr = l.isOutlier ? " <span class='text-text/40 text-[9px]'>(OUTLIER)</span>" : "";
+            html += `<div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:${tr.color}"></span><span class="text-text/70">${tr.code}:</span> <span>${secondsToHMS(time, true)}${outStr}</span></div>`;
           }
         });
       } else {
@@ -391,7 +391,7 @@ export const PaceComparison = ({
         points.forEach(p => {
           hasData = true;
           const color = `hsl(${tyreToken(p.compound) || '0 0% 50%'})`;
-          html += `<div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:${color}"></span><span class="text-white/70">${p.driverId}:</span> <span>${secondsToHMS(p.timeSec, true)} <span class="text-white/40 text-[9px]">(${p.compound.toUpperCase()})</span></span></div>`;
+          html += `<div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:${color}"></span><span class="text-text/70">${p.driverId}:</span> <span>${secondsToHMS(p.timeSec, true)} <span class="text-text/40 text-[9px]">(${p.compound.toUpperCase()})</span></span></div>`;
         });
       }
 
@@ -414,9 +414,9 @@ export const PaceComparison = ({
   if (isLoading) return <Skeleton height={CHART_H} />;
 
   return (
-    <div ref={ref} className="w-full bg-[#0A0A0F] border border-border-subtle pb-4">
+    <div ref={ref} className="w-full bg-bg border border-border-subtle pb-4">
       <div className="flex h-[40px] items-center px-4 border-b border-border-subtle">
-        <span className="font-mono text-[11px] uppercase tracking-wide text-white/40">
+        <span className="font-mono text-[11px] uppercase tracking-wide text-text/40">
           Lap Time Trace
         </span>
       </div>
@@ -426,23 +426,23 @@ export const PaceComparison = ({
           <div ref={containerRef} className="mt-4 relative" style={{ height: CHART_H }}>
             <svg ref={svgRef} className="w-full h-full cursor-crosshair" />
             <div 
-              className="d3-tooltip absolute pointer-events-none bg-[#0A0A0F] border border-white/10 rounded px-3 py-2 font-mono text-[11px] text-white z-10 shadow-xl backdrop-blur-md"
+              className="d3-tooltip absolute pointer-events-none bg-panel border border-border rounded px-3 py-2 font-mono text-[11px] text-text z-10"
               style={{ display: "none" }}
             />
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 px-6 font-mono text-[10px] text-white/40">
+          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 px-6 font-mono text-[10px] text-text/40">
             {chart.kind === 'compare' &&
               chart.traces.map((tr) => (
                 <span key={tr.id} className="flex items-center gap-2">
                   <span className="h-0.5 w-4" style={{ background: tr.color }} />
-                  <span className="text-white/70">{tr.code}</span>
+                  <span className="text-text/70">{tr.code}</span>
                 </span>
               ))}
 
             {chart.kind === 'compare' && (
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full border border-white/40 bg-transparent" />
+                <span className="h-1.5 w-1.5 rounded-full border border-text/40 bg-transparent" />
                 <span>OUTLIER / PIT LAP</span>
               </span>
             )}
@@ -451,17 +451,17 @@ export const PaceComparison = ({
               ([['soft', 'SOFT'], ['medium', 'MEDIUM'], ['hard', 'HARD'], ['inter', 'INTER'], ['wet', 'WET']] as const).map(([key, label]) => (
                 <span key={key} className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ background: tyreToken(key) }} />
-                  <span className="text-white/70">{label}</span>
+                  <span className="text-text/70">{label}</span>
                 </span>
               ))}
 
-            <span className="ml-auto text-[9px] text-white/30">
+            <span className="ml-auto text-[9px] text-text/30">
               Y-AXIS REVERSED · MAX TIME: {(chart.maxT ?? 0).toFixed(1)}s
             </span>
           </div>
         </>
       ) : (
-        <div className="flex h-[340px] items-center justify-center font-mono text-[10px] uppercase tracking-widest text-white/35">
+        <div className="flex h-[340px] items-center justify-center font-mono text-[10px] uppercase tracking-widest text-text/35">
           {mode === "all" ? "NO LAP DATA AVAILABLE" : "SELECT DRIVERS TO COMPARE"}
         </div>
       )}

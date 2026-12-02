@@ -65,7 +65,7 @@ export function TyreStrategyPanel({
   if (rows.length === 0) {
     return (
       <Panel title="TYRE STRATEGY GANTT">
-        <div className="flex h-32 items-center justify-center font-mono text-[11px] text-white/35">
+        <div className="flex h-32 items-center justify-center font-mono text-[11px] text-text/35">
           STRATEGY DATA UNAVAILABLE
         </div>
       </Panel>
@@ -83,7 +83,7 @@ export function TyreStrategyPanel({
 
   return (
     <Panel title="TYRE STRATEGY GANTT" className="overflow-x-auto">
-      <div ref={ref} className="min-w-[600px] bg-[#0A0A0F] py-2">
+      <div ref={ref} className="min-w-[600px] bg-bg py-2">
         <svg width="100%" height={height} style={{ display: 'block' }}>
           {/* Vertical grid lines every 10 laps */}
           {Array.from({ length: Math.ceil(totalLaps / 10) + 1 }).map((_, i) => {
@@ -91,9 +91,9 @@ export function TyreStrategyPanel({
             const x = LABEL_W + lap * lapW;
             return (
               <g key={`grid-${lap}`}>
-                <line x1={x} y1={0} x2={x} y2={height} stroke="rgba(255,255,255,0.04)" />
+                <line x1={x} y1={0} x2={x} y2={height} stroke="hsl(var(--text) / 0.04)" />
                 {lap > 0 && lap <= totalLaps && (
-                  <text x={x} y={10} fill="rgba(255,255,255,0.2)" fontSize="9" fontFamily="var(--font-mono)" textAnchor="middle">
+                  <text x={x} y={10} fill="hsl(var(--text) / 0.2)" fontSize="9" fontFamily="var(--font-mono)" textAnchor="middle">
                     L{lap}
                   </text>
                 )}
@@ -109,11 +109,11 @@ export function TyreStrategyPanel({
             return (
               <g key={row.code} transform={`translate(0, ${y})`}>
                 {/* Row background (zebra striping for readability) */}
-                <rect x={0} y={0} width="100%" height={ROW_H} fill={i % 2 === 0 ? "rgba(255,255,255,0.015)" : "transparent"} />
+                <rect x={0} y={0} width="100%" height={ROW_H} fill={i % 2 === 0 ? "hsl(var(--text) / 0.015)" : "transparent"} />
                 
                 {/* Driver Label */}
                 <rect x={4} y={4} width={3} height={ROW_H - 8} fill={teamCol} />
-                <text x={12} y={ROW_H / 2} dy="0.32em" fill="rgba(255,255,255,0.8)" fontSize="12" fontFamily="var(--font-mono)">
+                <text x={12} y={ROW_H / 2} dy="0.32em" fill="hsl(var(--text) / 0.8)" fontSize="12" fontFamily="var(--font-mono)">
                   {row.code}
                 </text>
 

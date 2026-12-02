@@ -28,11 +28,11 @@ function cellStyle(value: number, min: number, isPB: boolean): React.CSSProperti
     return { color: "#FFFFFF" };
   }
   if (diff <= 0.5) {
-    return { color: "rgba(255,255,255,0.6)" };
+    return { color: "hsl(var(--text) / 0.6)" };
   }
   
   // Beyond 0.5s: muted text
-  return { color: "rgba(255,255,255,0.35)" };
+  return { color: "hsl(var(--text) / 0.35)" };
 }
 
 // ---------------------------------------------------------------------------
@@ -127,7 +127,7 @@ export const SectorHeatmap = ({
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-32 items-center justify-center font-mono text-[11px] text-white/35">
+      <div className="flex h-32 items-center justify-center font-mono text-[11px] text-text/35">
         SECTOR DATA UNAVAILABLE
       </div>
     );
@@ -138,9 +138,9 @@ export const SectorHeatmap = ({
   const tightestCol = [...colStats].sort((a, b) => a.std - b.std)[0];
 
   return (
-    <div className="flex flex-col bg-[#0A0A0F]">
+    <div className="flex flex-col bg-bg">
       {/* Column headers */}
-      <div className="grid grid-cols-[48px_1fr_1fr_1fr] items-center border-b border-border-subtle px-4 py-2 font-mono text-[9px] uppercase tracking-widest text-white/40">
+      <div className="grid grid-cols-[48px_1fr_1fr_1fr] items-center border-b border-border-subtle px-4 py-2 font-mono text-[9px] uppercase tracking-widest text-text/40">
         <span>DRV</span>
         <span className="text-right">S1</span>
         <span className="text-right">S2</span>
@@ -148,10 +148,10 @@ export const SectorHeatmap = ({
       </div>
 
       {/* Data rows */}
-      <div className="flex flex-col divide-y divide-white/5 max-h-[360px] overflow-y-auto scrollbar-none py-1">
+      <div className="flex flex-col divide-y divide-text/5 max-h-[360px] overflow-y-auto scrollbar-none py-1">
         {rows.map((r, i) => (
           <div key={`${r.code}-${i}`} className="grid grid-cols-[48px_1fr_1fr_1fr] items-center px-4 py-[6px] font-mono text-[11px]">
-            <span className="font-semibold tracking-wider text-white/70">{r.code}</span>
+            <span className="font-semibold tracking-wider text-text/70">{r.code}</span>
             {(["s1", "s2", "s3"] as ColKey[]).map((col) => {
               const cs = colFor(col);
               const isPB = r[col] <= r.pb[col];
@@ -173,14 +173,14 @@ export const SectorHeatmap = ({
       {widestCol && tightestCol && (
         <div className="mt-auto space-y-1 border-t border-border-subtle bg-panel px-4 py-3 font-mono text-[10px] uppercase tracking-[0.18em]">
           <div className="flex justify-between">
-            <span className="text-white/40">WHERE THE RACE WAS WON</span>
-            <span className="text-white/70">
+            <span className="text-text/40">WHERE THE RACE WAS WON</span>
+            <span className="text-text/70">
               {widestCol.col.toUpperCase()} · SPREAD {(widestCol.max - widestCol.min).toFixed(3)}s
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-white/40">MOST CONSISTENT SECTOR</span>
-            <span className="text-white/70">
+            <span className="text-text/40">MOST CONSISTENT SECTOR</span>
+            <span className="text-text/70">
               {tightestCol.col.toUpperCase()} · σ {tightestCol.std.toFixed(3)}s
             </span>
           </div>

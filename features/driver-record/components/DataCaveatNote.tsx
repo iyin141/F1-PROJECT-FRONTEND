@@ -4,7 +4,7 @@ export function DataCaveatNote() {
       <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--amber))]">
         [ NOTE ]
       </span>
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-text/50">
         PODIUMS, POLES AND FASTEST LAPS UPDATE AS RACE DATA IS PERSISTED
       </span>
     </div>

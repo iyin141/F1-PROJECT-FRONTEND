@@ -40,12 +40,12 @@ export default function LapComparisonShell({
         without a massive prop drilling exercise across 4 files, but style them minimal. 
       */}
       <div className="flex items-center gap-4 rounded-none border border-border-subtle bg-panel p-4">
-        <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-white/40">
+        <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-text/40">
           Driver A
           <select
             value={driverA ?? ""}
             onChange={(e) => setDriverA(e.target.value || undefined)}
-            className="border border-border-subtle bg-panel px-2 py-1 text-white"
+            className="border border-border-subtle bg-panel px-2 py-1 text-text"
           >
             <option value="">SELECT</option>
             {drivers.map((d) => (
@@ -53,12 +53,12 @@ export default function LapComparisonShell({
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-white/40">
+        <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-text/40">
           Driver B
           <select
             value={driverB ?? ""}
             onChange={(e) => setDriverB(e.target.value || undefined)}
-            className="border border-border-subtle bg-panel px-2 py-1 text-white"
+            className="border border-border-subtle bg-panel px-2 py-1 text-text"
           >
             <option value="">SELECT</option>
             {drivers.map((d) => (
@@ -85,7 +85,7 @@ export default function LapComparisonShell({
             driverBId={driverB}
           />
         ) : (
-          <div className="flex min-h-[300px] items-center justify-center border border-border-subtle bg-panel text-xs text-white/40">
+          <div className="flex min-h-[300px] items-center justify-center border border-border-subtle bg-panel text-xs text-text/40">
             [Qualifying Pace Comparison Placeholder]
           </div>
         )}
@@ -94,7 +94,7 @@ export default function LapComparisonShell({
       </div>
 
       {session === "FP2" && (
-        <div className="flex min-h-[200px] w-full items-center justify-center border border-border-subtle bg-panel text-xs text-white/40">
+        <div className="flex min-h-[200px] w-full items-center justify-center border border-border-subtle bg-panel text-xs text-text/40">
           [Long Run Analysis Placeholder]
         </div>
       )}

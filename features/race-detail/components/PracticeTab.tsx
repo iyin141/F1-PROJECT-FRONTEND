@@ -111,7 +111,7 @@ export const PracticeTab = ({ year, round, upcoming, availableSessions }: Practi
             <button
               key={s}
               onClick={() => startTransition(() => setSession(s))}
-              className={`rounded-sm px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${session === s ? "bg-red text-white" : "text-text-dim hover:text-text"}`}
+              className={`rounded-sm px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${session === s ? "bg-red text-text" : "text-text-dim hover:text-text"}`}
             >
               {s}
             </button>

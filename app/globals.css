@@ -28,48 +28,49 @@
 @layer base {
   :root {
     /* Surfaces */
-    --bg: 0 0% 98%;
-    /* #FAFAFA */
-    --panel: 0 0% 100%;
-    /* #FFFFFF */
-    --panel-elev: 0 0% 96%;
-    /* #F5F5F5 */
-    --border-subtle: 0 0% 87%;
-    /* #DEDEDE */
-    --border: 0 0% 78%;
-    /* #C7C7C7 */
+    --bg: 37 100% 97%;
+    /* #FFF9EF */
+    --panel: 39 67% 94%;
+    /* #FAF3E6 */
+    --panel-elev: 40 55% 91%;
+    /* #F5EDDD */
+    --border-subtle: 43 44% 86%;
+    /* #EBE2CC */
+    --border: 43 17% 67%;
+    /* #B9B19D */
 
     /* Text */
-    --text: 0 0% 8%;
-    /* #141414 */
-    --text-dim: 0 0% 32%;
-    /* #525252 */
-    --muted: 0 0% 46%;
-    /* #757575 */
-    --muted-2: 0 0% 58%;
-    /* #949494 */
+    --text: 43 14% 10%;
+    /* #1D1B16 */
+    --text-dim: 45 13% 35%;
+    /* #655F4D */
+    --muted: 43 11% 46%;
+    /* #817A68 */
+    --muted-2: 42 11% 56%;
+    /* #9A9382 */
 
     /* Brand / signal */
-    --red: 351 100% 45%;
-    /* #E8002D */
-    --red-dim: 351 100% 45%;
+    --red: 2 100% 44%;
+    /* #E10600 */
+    --red-dim: 2 100% 36%;
+    /* #B80500 */
     --green: 142 71% 45%;
     --amber: 38 92% 50%;
     --blue: 211 100% 50%;
 
     /* Compatibility color aliases */
-    --black: #0a0a0a;
-    --surface: #ffffff;
-    --surface2: #f4f4f4;
-    --surface3: #ebebeb;
+    --black: #15161A;
+    --surface: #FAF3E6;
+    --surface2: #F5EDDD;
+    --surface3: #EBE2CC;
     --dim: #9a9a9a;
     --yellow: #ffd700;
     --purple: #aa00ff;
     --track-stroke: #9a9a9a;
     --ghost-car: rgba(0, 0, 0, 0.035);
-    --nav-bg: rgba(255, 255, 255, 0.88);
+    --nav-bg: #FFF9EF;
     --nav-border: rgba(0, 0, 0, 0.09);
-    --nav-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    --nav-shadow: none;
     --card-flag-overlay-rgb: 255, 255, 255;
     --soft: #ff3333;
     --medium: #ffd700;
@@ -140,43 +141,44 @@
     --team-sauber: 122 100% 39%;
 
     /* Typography */
-    --font-display: var(--font-inter), system-ui, -apple-system, sans-serif;
-    --font-mono: var(--font-code-font), "JetBrains Mono", monospace;
+    --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
+    --font-body: var(--font-lato), system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-spline-mono), ui-monospace, "SF Mono", Consolas, monospace;
   }
 
   :root.dark {
     /* Surfaces */
-    --bg: 0 0% 4%;
-    /* #0A0A0A */
-    --panel: 0 0% 7%;
-    /* #121212 */
-    --panel-elev: 0 0% 10%;
-    /* #1A1A1A */
-    --border-subtle: 0 0% 16%;
-    /* #2A2A2A */
-    --border: 0 0% 20%;
-    /* #333 */
+    --bg: 228 11% 9%;
+    /* #15161A */
+    --panel: 230 10% 12%;
+    /* #1C1D22 */
+    --panel-elev: 231 9% 16%;
+    /* #25262C */
+    --border-subtle: 232 8% 20%;
+    /* #2E2F36 */
+    --border: 228 7% 28%;
+    /* #43454D */
 
     /* Text */
-    --text: 0 0% 96%;
-    /* #F5F5F5 */
-    --text-dim: 0 0% 67%;
-    /* #AAA */
-    --muted: 0 0% 40%;
-    /* #666 */
-    --muted-2: 0 0% 33%;
-    /* #555 */
+    --text: 40 32% 89%;
+    /* #ECE6DA */
+    --text-dim: 38 11% 66%;
+    /* #B3ACA0 */
+    --muted: 38 6% 51%;
+    /* #8A847A */
+    --muted-2: 42 6% 40%;
+    /* #6C685F */
 
     /* Compatibility color aliases */
-    --surface: #111111;
-    --surface2: #1a1a1a;
-    --surface3: #222222;
+    --surface: #1C1D22;
+    --surface2: #25262C;
+    --surface3: #2E2F36;
     --dim: #444444;
     --track-stroke: #333333;
     --ghost-car: rgba(255, 255, 255, 0.024);
-    --nav-bg: rgba(10, 10, 10, 0.8);
+    --nav-bg: #15161A;
     --nav-border: rgba(255, 255, 255, 0.1);
-    --nav-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    --nav-shadow: none;
     --card-flag-overlay-rgb: 17, 17, 17;
 
     /* Position tints */
@@ -193,8 +195,7 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: var(--font-display);
-    font-feature-settings: "cv11", "ss01";
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
@@ -259,24 +260,26 @@
     font-family: var(--font-display);
   }
 
-  /* Shimmer skeleton */
+  /* Skeleton: flat fill that pulses (no gradients). */
   .skeleton {
-    background: linear-gradient(90deg,
-        hsl(var(--panel-elev)) 0%,
-        hsl(var(--border)) 50%,
-        hsl(var(--panel-elev)) 100%);
-    background-size: 200% 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
+    background: hsl(var(--panel-elev));
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
   }
 
-  @keyframes shimmer {
-    0% {
-      background-position: 200% 0;
+  @keyframes skeleton-pulse {
+    50% {
+      opacity: 0.55;
     }
+  }
 
-    100% {
-      background-position: -200% 0;
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
     }
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
   }
 
   /* Mono caps label style — used everywhere */
@@ -608,4 +611,8 @@
   .telemetry-line {
     animation: none !important;
   }
+}
+/* The logo is white type on transparent: flip its lightness on the sand theme, keeping the red's hue. */
+:root:not(.dark) .logo-adapt {
+  filter: invert(1) hue-rotate(180deg);
 }
