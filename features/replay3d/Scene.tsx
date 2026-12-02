@@ -19,7 +19,8 @@ const SPEEDS = [1, 2, 4, 8, 16] as const;
 const ROAD_HALF = 0.16; // 16 m each side of the centre line, in world units (1 unit = 100 m)
 const KERB_WIDTH = 0.07;
 
-type Playback = { t: number; playing: boolean; speed: number; max: number; follow: string | null; reduced: boolean; onTick: (t: number, laps: Record<string, number>) => void };
+type Tick = { laps: Record<string, number>; progress: Record<string, number> };
+type Playback = { t: number; playing: boolean; speed: number; max: number; follow: string | null; reduced: boolean; onTick: (t: number, tick: Tick) => void };
 
 /** Triangle-strip ribbon along the centre line between lateral offsets [inner, outer] (negative = left). Colours per point. */
 function ribbon(tr: Track3D, inner: number, outer: number, colourAt: (i: number) => THREE.Color) {
@@ -89,9 +90,12 @@ function Cars({ tr, bounds, profiles, series, pb }: { tr: Track3D; bounds: numbe
     const p = pb.current;
     stepClock(p, delta);
     const laps: Record<string, number> = {};
+    const progress: Record<string, number> = {};
+    const lapLen = tr.dist[tr.n - 1];
     profiles.forEach((pr, i) => {
       const { d, lap } = distanceAt(pr, bounds, p.t);
       laps[pr.driver] = Math.min(LAPS, lap);
+      progress[pr.driver] = (lap - 1) * lapLen + d;
       const [x, y, z] = pointAt(tr, d, tmp.current);
       refs.current[i]?.position.set(x, y + 0.09, z);
     });
@@ -107,7 +111,7 @@ function Cars({ tr, bounds, profiles, series, pb }: { tr: Track3D; bounds: numbe
         state.camera.lookAt(x, y + 0.1, z);
       }
     }
-    if (frame.current++ % 6 === 0) p.onTick(p.t, laps);
+    if (frame.current++ % 6 === 0) p.onTick(p.t, { laps, progress });
   });
 
   return (
@@ -140,12 +144,26 @@ export default function Scene({ geometry, sectors, series, reducedMotion }: Prop
 
   const slider = useRef<HTMLInputElement>(null);
   const clock = useRef<HTMLOutputElement>(null);
-  const lapsEl = useRef<HTMLOutputElement>(null);
-  const onTick = useCallback((t: number, laps: Record<string, number>) => {
+  const tower = useRef<HTMLOListElement>(null);
+  const lapLen = tr.dist[tr.n - 1];
+  const paceOf = useMemo(() => Object.fromEntries(profiles.map((pr) => [pr.driver, lapLen / pr.lapTime])), [profiles, lapLen]);
+  // Timing tower: rows are reordered and their gaps rewritten in place, so playback never re-renders React.
+  const onTick = useCallback((t: number, { laps, progress }: Tick) => {
     if (slider.current) slider.current.value = String(t);
     if (clock.current) clock.current.textContent = fmt(t);
-    if (lapsEl.current) lapsEl.current.textContent = Object.entries(laps).map(([d, l]) => `${d} lap ${l}`).join(", ");
-  }, []);
+    const ol = tower.current;
+    if (!ol || !Object.keys(progress).length) return;
+    const order = Object.keys(progress).sort((a, b) => progress[b] - progress[a]);
+    const lead = progress[order[0]];
+    order.forEach((drv, i) => {
+      const row = ol.querySelector<HTMLLIElement>(`[data-driver="${drv}"]`);
+      if (!row) return;
+      row.style.order = String(i);
+      const pos = row.querySelector("[data-pos]"), gap = row.querySelector("[data-gap]");
+      if (pos) pos.textContent = String(i + 1).padStart(2, "0");
+      if (gap) gap.textContent = i === 0 ? `LAP ${laps[drv]}` : `+${((lead - progress[drv]) / (paceOf[drv] || 1)).toFixed(3)}s`;
+    });
+  }, [paceOf]);
   const pb = useRef<Playback>({ t: 0, playing, speed, max, follow: null, reduced: reducedMotion, onTick });
   useEffect(() => {
     pb.current.playing = playing;
@@ -153,6 +171,24 @@ export default function Scene({ geometry, sectors, series, reducedMotion }: Prop
     pb.current.max = max;
     pb.current.follow = camera === "follow" ? followDriver : null;
   }, [playing, speed, max, camera, followDriver]);
+
+  // Space play or pause, [ and ] step a lap, 1 orbit camera, 2 follow camera. Ignored while typing in a field.
+  useEffect(() => {
+    const lap = Math.max(...profiles.map((pr) => pr.lapTime));
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName)) return;
+      if (e.key === " ") { e.preventDefault(); setPlaying((p) => !p); }
+      else if (e.key === "[") pb.current.t = Math.max(0, pb.current.t - lap);
+      else if (e.key === "]") pb.current.t = Math.min(max, pb.current.t + lap);
+      else if (e.key === "1") setCamera("orbit");
+      else if (e.key === "2") setCamera("follow");
+      else return;
+      pb.current.onTick(pb.current.t, { laps: {}, progress: {} });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [profiles, max]);
 
   const fastest = sectors.fastest_per_sector;
   const sectorColour = useCallback((s: number) => {
@@ -162,6 +198,7 @@ export default function Scene({ geometry, sectors, series, reducedMotion }: Prop
 
   return (
     <VStack gap={3}>
+      <div className="f1-replay">
       <div style={{ height: "min(62vh, 560px)", borderRadius: 8, overflow: "hidden", background: "var(--color-background-surface)" }}>
         <Canvas camera={{ position: [0, 38, 38], fov: 45, near: 0.1, far: 400 }} dpr={[1, 1.75]} aria-label="3D circuit with cars">
           <color attach="background" args={["#15161A"]} />
@@ -169,6 +206,28 @@ export default function Scene({ geometry, sectors, series, reducedMotion }: Prop
           <Cars tr={tr} bounds={bounds} profiles={profiles} series={series} pb={pb} />
           <OrbitControls enabled={camera === "orbit"} enableDamping={!reducedMotion} maxPolarAngle={Math.PI / 2.05} />
         </Canvas>
+      </div>
+      <section aria-label="Timing tower" className="f1-tower">
+        <span className="f1-eyebrow">Timing tower</span>
+        <ol ref={tower}>
+          {series.map((x) => (
+            <li key={x.driver} data-driver={x.driver}>
+              <button
+                type="button"
+                aria-pressed={camera === "follow" && followDriver === x.driver}
+                onClick={() => { setFollowDriver(x.driver); setCamera("follow"); }}
+                title={`Follow ${x.driver}`}
+              >
+                <span data-pos className="f1-num">--</span>
+                <span aria-hidden className="f1-tower-sw" style={{ background: x.colour }} />
+                <span className="f1-tower-code">{x.driver}</span>
+                <span data-gap className="f1-num" />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <Text color="secondary" style={{ fontSize: 12 }}>Pick a driver to lock the camera behind them. Keys: Space play or pause, [ and ] step a lap, 1 orbit, 2 follow.</Text>
+      </section>
       </div>
 
       <HStack gap={3} wrap="wrap" align="center">
@@ -193,15 +252,12 @@ export default function Scene({ geometry, sectors, series, reducedMotion }: Prop
           ref={slider}
           type="range" min={0} max={max} step={0.1} defaultValue={0} aria-label="Replay position"
           style={{ flex: 1 }}
-          onInput={(e) => { pb.current.t = Number((e.target as HTMLInputElement).value); onTick(pb.current.t, {}); }}
+          onInput={(e) => { pb.current.t = Number((e.target as HTMLInputElement).value); onTick(pb.current.t, { laps: {}, progress: {} }); }}
         />
         <Text color="secondary" className="f1-num">{fmt(max)}</Text>
       </HStack>
 
-      <HStack gap={4} wrap="wrap" align="center" justify="between">
-        <HStack gap={4} wrap="wrap">{series.map((s) => <DriverChip key={s.driver} code={s.driver} colour={s.colour} dashed={s.dash !== null} />)}</HStack>
-        <output ref={lapsEl} className="f1-num" aria-live="off" style={{ color: "var(--color-text-secondary)" }} />
-      </HStack>
+      <HStack gap={4} wrap="wrap">{series.map((s) => <DriverChip key={s.driver} code={s.driver} colour={s.colour} dashed={s.dash !== null} />)}</HStack>
       <Text color="secondary">
         Kerbs take the colour of the fastest driver in each mini-sector. Elevation is exaggerated 3 times. Positions follow each driver&apos;s fastest-lap pace, repeated for {LAPS} laps.
       </Text>

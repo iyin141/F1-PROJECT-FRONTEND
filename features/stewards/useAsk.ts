@@ -87,5 +87,8 @@ export function useAsk() {
   const cancel = useCallback(() => abort.current?.abort(), []);
   useEffect(() => () => { abort.current?.abort(); cancelAnimationFrame(raf.current); }, []);
 
-  return { turns, send, retry, cancel, busy: turns.some((t) => t.running) };
+  /** New thread: stop any running answer and clear the conversation. */
+  const reset = useCallback(() => { abort.current?.abort(); setTurns([]); }, []);
+
+  return { turns, send, retry, cancel, reset, busy: turns.some((t) => t.running) };
 }

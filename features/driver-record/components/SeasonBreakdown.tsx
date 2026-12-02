@@ -39,15 +39,15 @@ export function SeasonBreakdown({
           <div className="border border-border-subtle bg-panel mt-4">
             <header className="flex items-center justify-between border-b border-border-subtle px-4 h-[40px]">
               <div className="flex items-baseline gap-3">
-                <h3 className="font-mono text-sm tracking-widest text-white">{year} SEASON</h3>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-white/40">
+                <h3 className="font-mono text-sm tracking-widest text-text">{year} SEASON</h3>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-text/40">
                   {season ? `${season.totalRaces} races` : "Breakdown"}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="font-mono text-[10px] uppercase tracking-widest text-white/40 transition-colors hover:text-white"
+                className="font-mono text-[10px] uppercase tracking-widest text-text/40 transition-colors hover:text-white"
               >
                 [ CLOSE ]
               </button>
@@ -56,18 +56,18 @@ export function SeasonBreakdown({
             {loading && (
               <div className="p-4 space-y-2">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="h-8 bg-white/5 animate-pulse" />
+                  <div key={i} className="h-8 bg-text/5 animate-pulse" />
                 ))}
               </div>
             )}
 
             {!loading && isError && (
               <div className="flex flex-col items-center justify-center gap-3 p-12">
-                <p className="font-mono text-xs uppercase tracking-widest text-white/40">Could not load {year} season data</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-text/40">Could not load {year} season data</p>
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="font-mono text-[10px] uppercase tracking-widest text-white/60 hover:text-white"
+                  className="font-mono text-[10px] uppercase tracking-widest text-text/60 hover:text-white"
                 >
                   [ RETRY ]
                 </button>
@@ -79,7 +79,7 @@ export function SeasonBreakdown({
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-2xl border-collapse">
                     <thead>
-                      <tr className="border-b border-border-subtle bg-white/5 text-left font-mono text-[9px] uppercase tracking-widest text-white/40">
+                      <tr className="border-b border-border-subtle bg-text/5 text-left font-mono text-[9px] uppercase tracking-widest text-text/40">
                         <th className="px-4 py-2 w-12">RD</th>
                         <th className="px-2 py-2">RACE</th>
                         <th className="hidden px-2 py-2 md:table-cell">DATE</th>
@@ -94,13 +94,15 @@ export function SeasonBreakdown({
                         )}
                         <th className="px-2 py-2 w-12 text-center">FL</th>
                         <th className="px-4 py-2 w-32 text-right">STATUS</th>
+                        {season.driverCode ? <th className="px-4 py-2 w-24 text-right"><span className="sr-only">Telemetry</span></th> : null}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5 text-white/70">
+                    <tbody className="divide-y divide-text/5 text-text/70">
                       {season.races.map((race) => (
                         <SeasonBreakdownRow
                           key={`${race.year}-${race.round}`}
                           race={race}
+                          driverCode={season.driverCode}
                           showQualifying={seasonHasQualifyingData(season.races)}
                         />
                       ))}
@@ -131,8 +133,8 @@ export function SeasonBreakdown({
 
                     return items.map(([label, value]) => (
                       <div key={label} className="bg-panel px-4 py-3 flex items-center justify-between">
-                        <div className="font-mono text-[9px] uppercase tracking-widest text-white/40">{label}</div>
-                        <div className="font-mono text-sm font-semibold text-white">{value}</div>
+                        <div className="font-mono text-[9px] uppercase tracking-widest text-text/40">{label}</div>
+                        <div className="font-mono text-sm font-semibold text-text">{value}</div>
                       </div>
                     ));
                   })()}
