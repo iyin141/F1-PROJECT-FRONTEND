@@ -43,6 +43,18 @@ test("stewards: a question streams text and shows at least one citation chip", a
   await expect(page.locator(".f1-chip").first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/Grounded in the sources/)).toBeVisible({ timeout: 60_000 }); // live wording; the mock answer says "Based on the documents"
   await page.locator(".f1-chip").first().click();
+  // 1024 px and wider: the source shows in the column beside the chat (no dialog).
+  await expect(page.getByRole("complementary", { name: "Source details" })).toContainText("Evidence the answer rests on");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("stewards on a phone: a source chip opens the sheet, Escape closes it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/stewards");
+  await page.getByLabel("Your question").fill("What is the minimum mass of an F1 car in the 2023 technical regulations?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.locator(".f1-chip").first()).toBeVisible({ timeout: 60_000 });
+  await page.locator(".f1-chip").first().click();
   await expect(page.getByRole("dialog")).toContainText("Evidence the answer rests on");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -92,7 +104,7 @@ test("legacy pages look the same after navigating from a v2 page", async ({ page
   // Client navigation: v2 race hub, then the legacy sidebar link to the season page.
   await page.goto("/race/2024/8");
   await expect(page.locator('[data-sector="0"]')).toBeVisible();
-  await page.locator('aside nav a[href^="/season"]').click();
+  await page.locator("aside nav").getByRole("link", { name: "SEASON", exact: true }).click();
   await expect(page).toHaveURL(/\/season\//);
   await page.locator("aside nav a").first().waitFor();
   const after = await page.evaluate(snapshot);
