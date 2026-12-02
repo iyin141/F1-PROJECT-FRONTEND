@@ -17,6 +17,7 @@ import { useRaceDetail, useRaceResults } from "@/features/race-detail/hooks/useR
 import { isPending } from "@/Lib/api/v2/client";
 import { v2Queries } from "@/Lib/api/v2/queries";
 import { seriesFor } from "@/Lib/v2/palette";
+import { usePositionChanges } from "@/Lib/openf1/overtakes";
 import { ChaosMeter, type LapWindow } from "./components/ChaosMeter";
 import { TrackMap, type SectorRange } from "./components/TrackMap";
 
@@ -35,6 +36,7 @@ export function RaceHub({ year, round, title }: { year: number; round: number; t
   const race = useRaceDetail(year, round).data;
   const totalLaps = results.data?.[0]?.laps;
   const [focus, setFocus] = useState<LapWindow | null>(null);
+  const changes = usePositionChanges(year, round).data;
   const candidates = useMemo(() => {
     const top = results.data?.slice(0, 6).map((r) => ({ code: r.driver.code, team: r.driver.team as string })) ?? [];
     return top.length >= 2 ? top : DEFAULT_DRIVERS.map((code) => ({ code, team: undefined as string | undefined }));
@@ -62,7 +64,11 @@ export function RaceHub({ year, round, title }: { year: number; round: number; t
             <span className="f1-eyebrow">R{String(round).padStart(2, "0")} · {race.shortName} · {year}</span>
             <Heading level={1}>{race.name}</Heading>
             <Text color="secondary">
-              {[/unknown/i.test(race.circuit.name) ? race.circuit.city : race.circuit.name, totalLaps ? `${totalLaps} laps` : null].filter(Boolean).join(" · ")}
+              {[
+                /unknown/i.test(race.circuit.name) ? race.circuit.city : race.circuit.name,
+                totalLaps ? `${totalLaps} laps` : null,
+                changes ? `${changes} position changes (OpenF1, including pit stops)` : null,
+              ].filter(Boolean).join(" · ")}
               {" · "}pick a segment of the circuit to compare drivers there.
             </Text>
           </VStack>
