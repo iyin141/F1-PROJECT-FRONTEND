@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -69,6 +69,18 @@ function Circuit({ tr, bounds, sectorColour }: { tr: Track3D; bounds: number[]; 
       <mesh geometry={kerbR}><meshBasicMaterial vertexColors side={THREE.DoubleSide} /></mesh>
     </group>
   );
+}
+
+/** Frames the circuit: places the camera so the whole track fits, whatever its size (Monaco vs Spa). Runs once per track. */
+function FitCamera({ tr }: { tr: Track3D }) {
+  const camera = useThree((st) => st.camera);
+  useEffect(() => {
+    let r = 1;
+    for (let i = 0; i < tr.n; i++) r = Math.max(r, Math.abs(tr.pts[3 * i]), Math.abs(tr.pts[3 * i + 2]));
+    camera.position.set(0, r * 3.1, r * 1.4);
+    camera.lookAt(0, 0, 0);
+  }, [tr, camera]);
+  return null;
 }
 
 /** Advances the playback clock by one frame; kept outside the component so the frame loop only calls it. */
@@ -202,6 +214,7 @@ export default function Scene({ geometry, sectors, series, reducedMotion }: Prop
       <div style={{ height: "min(62vh, 560px)", borderRadius: 8, overflow: "hidden", background: "var(--color-background-surface)" }}>
         <Canvas camera={{ position: [0, 38, 38], fov: 45, near: 0.1, far: 400 }} dpr={[1, 1.75]} aria-label="3D circuit with cars">
           <color attach="background" args={["#15161A"]} />
+          <FitCamera tr={tr} />
           <Circuit tr={tr} bounds={bounds} sectorColour={sectorColour} />
           <Cars tr={tr} bounds={bounds} profiles={profiles} series={series} pb={pb} />
           <OrbitControls enabled={camera === "orbit"} enableDamping={!reducedMotion} maxPolarAngle={Math.PI / 2.05} />
