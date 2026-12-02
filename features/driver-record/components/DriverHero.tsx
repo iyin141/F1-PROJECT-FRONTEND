@@ -3,6 +3,8 @@ import { gsap } from "gsap";
 import { NationalityFlag } from "@/_Components/ui/NationalityFlag";
 import { TeamMonogram } from "@/_Components/ui/TeamMonogram";
 import { DRIVERS, TEAMS } from "@/Lib/data/drivers";
+import { portraitOf } from "@/Lib/data/portraits";
+import { PhotoCredit } from "@/components/PhotoCredit";
 import type { TeamId } from "@/types/ui";
 import type { DriverCareerData } from "@/features/driver-record/types/driverRecord.types";
 
@@ -59,6 +61,8 @@ export function DriverHero({ career, driverCode }: DriverHeroProps) {
     });
   }, [driverCode, career, stats]);
 
+  const portrait = portraitOf(driverCode);
+
   return (
     <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between border border-border-subtle bg-panel p-4 gap-4">
       <div className="flex items-center gap-4">
@@ -68,6 +72,10 @@ export function DriverHero({ career, driverCode }: DriverHeroProps) {
           style={{ backgroundColor: `hsl(var(${team.colorVar}))` }} 
         />
         
+        {portrait ? (
+          <img src={portrait.src} alt={`Photo of ${displayName}`} width={72} height={96}
+            className="h-24 w-[72px] shrink-0 rounded-sm border border-border-subtle object-cover object-top" />
+        ) : null}
         <div className="flex items-center gap-4">
           <span className="font-mono text-xl font-bold tracking-wider text-text w-16">
             {driverCode}
@@ -82,6 +90,7 @@ export function DriverHero({ career, driverCode }: DriverHeroProps) {
               </span>
               <NationalityFlag driverCode={driverCode} nationality={career?.nationality} size={20} className="w-[14px] h-[10px] opacity-80" alt={`${driverCode} nationality`} />
             </div>
+            {portrait ? <PhotoCredit p={portrait} className="mt-1 max-w-[340px]" /> : null}
           </div>
         </div>
       </div>
