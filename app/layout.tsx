@@ -14,6 +14,8 @@ const archivo = localFont({
   variable: "--font-archivo",
   // optional, not swap: on a slow first visit text stays in the fallback font instead of re-painting late (LCP budget).
   display: "optional",
+  // Only the body face is preloaded: preloading all four (170 KB) delayed the render-blocking CSS on 4G by about 1.5 s.
+  preload: false,
   src: [{ path: "../public/fonts/Archivo-var.woff2", weight: "100 900", style: "normal" }],
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
@@ -29,7 +31,8 @@ const lato = localFont({
 
 const splineMono = localFont({
   variable: "--font-spline-mono",
-  display: "swap",
+  display: "optional",
+  preload: false,
   src: [{ path: "../public/fonts/SplineSansMono-var.woff2", weight: "400 700", style: "normal" }],
 });
 
