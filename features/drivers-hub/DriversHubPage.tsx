@@ -12,6 +12,7 @@ import { useDriverStandings } from "@/features/season-hub/hooks/useSeasonHub";
 import { useDriverSearch } from "@/features/drivers-hub/hooks/useDrivers";
 import { useNavStore } from "@/_Stores/navStore";
 import { NationalityFlag } from "@/_Components/ui/NationalityFlag";
+import { DriverTilt } from "@/components/effects/DriverTilt";
 import type { Driver, DriverStanding } from "@/types/ui";
 
 function dedupeDrivers(drivers: Driver[]) {
@@ -213,9 +214,10 @@ export function DriversHubPage({ year }: DriversHubPageProps) {
                 const nationality = (driver as Driver & { nationality?: string }).nationality;
                 return (
                   <li key={driver.code}>
+                    <DriverTilt height={116}>
                     <Link
                       href={`/drivers/${driver.code}/${effectiveYear}`}
-                      className="flex h-full flex-col border border-border-subtle bg-panel transition-colors duration-100 hover:border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
+                      className="flex h-full w-full flex-col border border-border-subtle bg-panel transition-colors duration-100 hover:border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
                     >
                       <span aria-hidden className="h-1 w-full" style={{ backgroundColor: teamColor(driver.team) }} />
                       <span className="flex items-center justify-between gap-2 px-3 pt-3 font-mono text-[11px] uppercase tracking-wider text-text-dim">
@@ -237,6 +239,7 @@ export function DriversHubPage({ year }: DriversHubPageProps) {
                         </span>
                       </span>
                     </Link>
+                    </DriverTilt>
                   </li>
                 );
               })}

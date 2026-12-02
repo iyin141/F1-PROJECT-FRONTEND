@@ -15,6 +15,8 @@ import { TrackLoadingSkeleton } from "@/components/animations/TrackLoadingSkelet
 import { TableSkeleton } from "@/components/animations/TableSkeleton";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { getCircuitSvgPathandciruitname } from "@/Lib/circuitSvg";
+import { useDriverStandings } from "@/features/season-hub/hooks/useSeasonHub";
+import { useSeasonWinners } from "@/features/driver-record/hooks/useDriverRecord";
 
 const SESSION_LABEL: Record<string, string> = { fp1: "FP1", fp2: "FP2", fp3: "FP3", q: "Qualifying", sq: "Sprint qualifying", s: "Sprint", r: "Race" };
 
@@ -97,7 +99,7 @@ const RoundHero = ({ race }: { race: Race }) => {
 type Filter = "all" | "done" | "next";
 const STATUS_TAG: Record<Race["status"], string> = { completed: "DONE", live: "LIVE", upcoming: "UPCOMING" };
 
-const RoundCard = ({ race, isNext, links }: { race: Race; isNext: boolean; links: boolean }) => {
+const RoundCard = ({ race, isNext, links, winner }: { race: Race; isNext: boolean; links: boolean; winner?: string }) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isDark } = useAppTheme();
@@ -117,6 +119,7 @@ const RoundCard = ({ race, isNext, links }: { race: Race; isNext: boolean; links
       <CircuitOutline race={race} className="my-3 h-16 w-full object-contain opacity-80" />
       <div className="text-[15px] font-semibold leading-5 text-text">{race.shortName}</div>
       <div className="truncate font-mono text-[11px] text-text-dim">{circuitName}</div>
+      {winner ? <div className="mt-1 font-mono text-[11px] text-text">Winner: {winner}</div> : null}
     </>
   );
   const cls = "flex min-w-0 flex-col border border-border-subtle bg-panel p-3 transition-colors duration-100";
@@ -146,6 +149,9 @@ export const CalendarPanel = ({ year, calendar, loading }: CalendarPanelProps) =
   const nextRace = calendar?.find(r => r.status === "upcoming");
   const lastCompletedRace = [...(calendar ?? [])].reverse().find(r => r.status === "completed");
   const hero = liveRace ?? nextRace ?? lastCompletedRace;
+  const standings = useDriverStandings(year).data;
+  const winnerCodes = (standings ?? []).filter((s) => s.wins > 0).map((s) => s.driver.code);
+  const winners = useSeasonWinners(year, winnerCodes);
   const shown = (calendar ?? []).filter((r) =>
     filter === "all" ? true : filter === "done" ? r.status === "completed" : r.status !== "completed");
 
@@ -177,7 +183,7 @@ export const CalendarPanel = ({ year, calendar, loading }: CalendarPanelProps) =
           {shown.length ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((race) => (
-                <RoundCard key={race.round} race={race} isNext={race.round === nextRace?.round} links={!isPre2018} />
+                <RoundCard key={race.round} race={race} isNext={race.round === nextRace?.round} links={!isPre2018} winner={winners.get(race.round)} />
               ))}
             </div>
           ) : (
