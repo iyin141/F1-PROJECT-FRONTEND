@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DriverChip } from "@/components/v2/DriverChip";
 import { OrbStatus } from "@/components/v2/OrbStatus";
-import { useRaceResults } from "@/features/race-detail/hooks/useRaceDetail";
+import { useRaceDetail, useRaceResults } from "@/features/race-detail/hooks/useRaceDetail";
 import { isPending } from "@/Lib/api/v2/client";
 import { v2Queries } from "@/Lib/api/v2/queries";
 import { loadTelemetry } from "@/Lib/api/v2/telemetryWorkerClient";
@@ -45,6 +45,13 @@ export function TelemetryLab({ year, round, params }: { year: number; round: num
     const top = results.data?.slice(0, 10).map((r) => ({ code: r.driver.code, team: r.driver.team as string })) ?? [];
     return top.length >= 2 ? top : FALLBACK_PICKS.map((code) => ({ code, team: TEAM_BY_CODE[code] }));
   }, [results.data]);
+  const race = useRaceDetail(year, round).data;
+  // Opened for one driver: compare with the race winner (or the next finisher when that driver won).
+  useEffect(() => {
+    if (drivers.length !== 1 || !results.data?.length) return;
+    const partner = results.data.map((r) => r.driver.code).find((c) => c !== drivers[0]);
+    if (partner) go({ drivers: [drivers[0], partner], ref: drivers[0] });
+  }, [drivers, results.data, go]);
   const teamOf = (code: string) => picks.find((p) => p.code === code)?.team ?? TEAM_BY_CODE[code];
   const series = useMemo(() => seriesFor(drivers.map((code) => ({ code, team: teamOf(code) }))), [drivers, picks]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -54,7 +61,7 @@ export function TelemetryLab({ year, round, params }: { year: number; round: num
     queries: drivers.map((d) => ({
       queryKey: ["v2", "telemetry", year, round, d, lap, startM, endM],
       queryFn: () => loadTelemetry(year, round, {
-        driver: d, lap: lap ?? undefined, start_m: startM ?? undefined, end_m: endM ?? undefined, channels: [...LAB_CHANNELS],
+        driver: d, lap: lap ?? "fastest", start_m: startM ?? undefined, end_m: endM ?? undefined, channels: [...LAB_CHANNELS],
       }),
       staleTime: Infinity,
       meta: { persist: false },
@@ -141,8 +148,9 @@ export function TelemetryLab({ year, round, params }: { year: number; round: num
     <VStack gap={4} padding={4} style={{ maxWidth: 1400, margin: "0 auto" }}>
       <HStack justify="between" align="center" wrap="wrap" gap={2}>
         <VStack gap={0.5}>
+          <span className="f1-eyebrow">R{String(round).padStart(2, "0")} · {race?.shortName ?? `Round ${round}`} · {year} · {lap === null ? "fastest laps" : `lap ${lap}`}</span>
           <Heading level={1}>Telemetry lab</Heading>
-          <Text color="secondary">{year} round {round}. Drag across any chart to zoom, or pick a segment on the map.</Text>
+          <Text color="secondary">Drag across any chart to zoom, or pick a segment on the map.</Text>
         </VStack>
         <Link href={`/race/${year}/${round}`}>Back to the race hub</Link>
       </HStack>

@@ -3,38 +3,59 @@
 import Link from "next/link";
 import { usePathname, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, CalendarDays, Flag, Activity, FileText, Menu, BookOpen } from "lucide-react";
+import { Home, CalendarDays, Flag, Activity, FileText, Menu, BookOpen, Gauge, Box } from "lucide-react";
 import { cn } from "@/Lib/utils";
 
 const API_DOCS_FALLBACK = "https://api.f1controlroomdocs.com/api/docs/";
+const LAST_RACE = "last-race";
+
+/** The race the race links point at: the one on screen, else the last one visited, else none (season page). */
+function useRaceContext(): string | null {
+  const params = useParams();
+  const here = params.year && params.round ? `${params.year}/${params.round}` : null;
+  const [last, setLast] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      if (here) localStorage.setItem(LAST_RACE, here);
+      setLast(here ?? localStorage.getItem(LAST_RACE));
+    } catch { setLast(here); }
+  }, [here]);
+  return here ?? last;
+}
+
+function navItems(pathname: string, year: number, race: string | null) {
+  const raceHref = (suffix: string) => (race ? `/race/${race}${suffix}` : `/season/${year}`);
+  const inRace = (re: RegExp) => pathname.startsWith("/race/") && re.test(pathname);
+  return [
+    { href: "/", label: "HOME", icon: <Home size={16} />, active: pathname === "/" },
+    { href: `/season/${year}`, label: "SEASON", icon: <CalendarDays size={16} />, active: pathname.startsWith("/season") },
+    { href: raceHref(""), label: "RACE HUB", icon: <Flag size={16} />, active: inRace(/^\/race\/\d+\/\d+(\/(analysis|classic))?\/?$/) },
+    { href: raceHref("/telemetry"), label: "TELEMETRY", icon: <Gauge size={16} />, active: inRace(/\/telemetry/) },
+    { href: `/drivers?year=${year}`, label: "DRIVERS", icon: <DriversIcon />, active: pathname.startsWith("/drivers") },
+    { href: "/chaos", label: "CHAOS", icon: <Activity size={16} />, active: pathname.startsWith("/chaos") },
+    { href: "/stewards", label: "ASK STEWARDS", icon: <FileText size={16} />, active: pathname.startsWith("/stewards") },
+    { href: raceHref("/3d"), label: "3D REPLAY", icon: <Box size={16} />, active: inRace(/\/3d/) },
+  ];
+}
 
 /** Phones: the sidebar is hidden, so a scrollable top bar carries the same main links. */
-const MobileNav = ({ pathname, year }: { pathname: string; year: number }) => {
-  const items = [
-    { href: "/", label: "HOME", active: pathname === "/" },
-    { href: `/season/${year}`, label: "SEASON", active: pathname.startsWith("/season") },
-    { href: `/race/${year}/1`, label: "RACES", active: pathname.startsWith("/race") },
-    { href: `/drivers?year=${year}`, label: "DRIVERS", active: pathname.startsWith("/drivers") },
-    { href: "/chaos", label: "CHAOS", active: pathname.startsWith("/chaos") },
-    { href: "/stewards", label: "STEWARDS", active: pathname.startsWith("/stewards") },
-  ];
-  return (
-    <nav aria-label="Main" className="md:hidden sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-border-subtle bg-panel px-2 py-1 scrollbar-none">
-      {items.map((i) => (
-        <Link
-          key={i.label}
-          href={i.href}
-          className={cn(
-            "shrink-0 rounded px-2.5 py-1 font-mono text-[11px] tracking-wider",
-            i.active ? "bg-panel-elev text-text" : "text-text-dim"
-          )}
-        >
-          {i.label}
-        </Link>
-      ))}
-    </nav>
-  );
-};
+const MobileNav = ({ items }: { items: ReturnType<typeof navItems> }) => (
+  <nav aria-label="Main" className="md:hidden sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-border-subtle bg-panel px-2 py-1 scrollbar-none">
+    {items.map((i) => (
+      <Link
+        key={i.label}
+        href={i.href}
+        aria-current={i.active ? "page" : undefined}
+        className={cn(
+          "shrink-0 rounded px-2.5 py-1 font-mono text-[11px] tracking-wider",
+          i.active ? "bg-panel-elev text-text" : "text-text-dim"
+        )}
+      >
+        {i.label}
+      </Link>
+    ))}
+  </nav>
+);
 
 const DriversIcon = ({ size = 16 }: { size?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -54,6 +75,7 @@ export const Sidebar = () => {
   const baseYear = new Date().getFullYear();
   const years = [baseYear, baseYear - 1, baseYear - 2];
   const [collapsed, setCollapsed] = useState(false);
+  const race = useRaceContext();
 
   useEffect(() => {
     try { setCollapsed(localStorage.getItem(STORE) === "1"); } catch {}
@@ -71,14 +93,7 @@ export const Sidebar = () => {
     return url.startsWith("http://") || url.startsWith("https://") ? url : `http://${url}`;
   })();
 
-  const links = [
-    { href: "/", label: "HOME", icon: <Home size={16} />, active: pathname === "/" },
-    { href: `/season/${currentYear}`, label: "SEASON", icon: <CalendarDays size={16} />, active: pathname.startsWith("/season") },
-    { href: `/race/${currentYear}/1`, label: "RACES", icon: <Flag size={16} />, active: pathname.startsWith("/race") },
-    { href: `/drivers?year=${currentYear}`, label: "DRIVERS", icon: <DriversIcon />, active: pathname.startsWith("/drivers") },
-    { href: "/chaos", label: "CHAOS", icon: <Activity size={16} />, active: pathname.startsWith("/chaos") },
-    { href: "/stewards", label: "STEWARDS", icon: <FileText size={16} />, active: pathname.startsWith("/stewards") },
-  ];
+  const links = navItems(pathname, currentYear, race);
 
   const linkBase = cn(
     "flex items-center gap-3 py-2 text-[13px] font-mono tracking-wider transition-colors border-l-2",
@@ -89,7 +104,7 @@ export const Sidebar = () => {
 
   return (
     <>
-    <MobileNav pathname={pathname} year={currentYear} />
+    <MobileNav items={links} />
     <aside
       className="hidden md:flex md:fixed md:inset-y-0 md:left-0 flex-col border-r border-border-subtle bg-panel z-30 transition-[width] duration-200"
       style={{ width: collapsed ? WIDTH.closed : WIDTH.open }}
@@ -103,7 +118,7 @@ export const Sidebar = () => {
         >
           <Menu size={18} />
         </button>
-        {!collapsed && <img src="/Logo_icon.png" alt="F1 Control Room" className="w-full max-w-[150px]" />}
+        {!collapsed && <img src="/Logo_icon.png" alt="F1 Control Room" className="logo-adapt w-full max-w-[150px]" />}
       </div>
       {!collapsed && (
         <p className="border-b border-border-subtle px-5 py-2 font-mono text-[11px] tracking-wider text-text-dim">All data is from the server</p>
@@ -112,7 +127,7 @@ export const Sidebar = () => {
       <nav className="scrollbar-none flex-1 overflow-x-hidden overflow-y-auto py-3">
         {!collapsed && <div className="px-5 mb-2 label-mono">Navigation</div>}
         {links.map((l) => (
-          <Link key={l.label} href={l.href} title={collapsed ? l.label : undefined} className={cn(linkBase, l.active ? linkActive : linkInactive)}>
+          <Link key={l.label} href={l.href} title={collapsed ? l.label : undefined} aria-current={l.active ? "page" : undefined} className={cn(linkBase, l.active ? linkActive : linkInactive)}>
             {l.icon}{!collapsed && l.label}
           </Link>
         ))}

@@ -17,6 +17,7 @@ import { isPending } from "@/Lib/api/v2/client";
 import { v2Queries } from "@/Lib/api/v2/queries";
 import type { TrackMapResponse } from "@/Lib/api/v2/payloads";
 import { TEAM_BY_CODE, seriesFor } from "@/Lib/v2/palette";
+import { useRaceDetail } from "@/features/race-detail/hooks/useRaceDetail";
 
 // three.js, react-three-fiber and drei live behind this dynamic import: a separate chunk, loaded only on this page and only when 3D is used.
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <OrbStatus phase="searching" message="Loading the 3D scene" /> });
@@ -67,13 +68,15 @@ export function Replay3D({ year, round }: { year: number; round: number }) {
   const series = useMemo(() => seriesFor(DRIVERS.map((code) => ({ code, team: TEAM_BY_CODE[code] }))), []);
   const sectors = sectorsQ.data && !isPending(sectorsQ.data) ? sectorsQ.data : undefined;
   const show3d = capability === "full" || force;
+  const race = useRaceDetail(year, round).data;
 
   return (
     <VStack gap={4} padding={4} style={{ maxWidth: 1200, margin: "0 auto" }}>
       <HStack justify="between" align="end" wrap="wrap" gap={2}>
         <VStack gap={0.5}>
+          <span className="f1-eyebrow">R{String(round).padStart(2, "0")} · {race?.shortName ?? `Round ${round}`} · {year}</span>
           <Heading level={1}>3D replay</Heading>
-          <Text color="secondary">{year} round {round}. Drag to orbit, scroll to zoom, or follow one driver.</Text>
+          <Text color="secondary">Drag to orbit, scroll to zoom, or pick a driver in the timing tower to follow them.</Text>
         </VStack>
         <Link href={`/race/${year}/${round}`}>Back to the race hub</Link>
       </HStack>

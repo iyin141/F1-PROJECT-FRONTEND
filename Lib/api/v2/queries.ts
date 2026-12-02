@@ -8,7 +8,17 @@ const poll = (data: unknown) => (isPending(data) ? 2000 : false);
 
 export const v2Queries = {
   trackMap: (y: number, r: number, scheme: MiniSectorScheme = "distance") =>
-    queryOptions({ queryKey: ["v2", "track-map", y, r, scheme], queryFn: ({ signal }) => api.trackMap(y, r, scheme, signal), staleTime: Infinity }),
+    queryOptions({
+      queryKey: ["v2", "track-map", y, r, scheme],
+      // A "still building" reply has no points; every consumer draws from them, so treat it as not ready and retry
+      // (about 40 s in all) instead of handing the charts an empty geometry.
+      queryFn: async ({ signal }) => {
+        const res = await api.trackMap(y, r, scheme, signal);
+        if (!(res as { points?: unknown })?.points) throw new Error("The circuit map is still being built");
+        return res;
+      },
+      retry: 12, retryDelay: 3000, staleTime: Infinity,
+    }),
   miniSectors: (y: number, r: number, drivers: string[], lap: string | number = "fastest", scheme: MiniSectorScheme = "distance") =>
     queryOptions({
       queryKey: ["v2", "mini-sectors", y, r, drivers, lap, scheme],

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Tab } from "@astryxdesign/core/TabList";
@@ -12,6 +13,7 @@ import { useRaceIncidents, useRaceResults, useRaceWeather } from "@/features/rac
 import { useRacePositions, useTyreStrategy } from "@/features/race-analysis/hooks/useRaceAnalysis";
 import { COMPOUND_COLOURS, seriesFor } from "@/Lib/v2/palette";
 import { Echart, useChartColours } from "./Echart";
+import type { LapWindow } from "./ChaosMeter";
 
 const TABS = [["results", "Results"], ["strategy", "Strategy"], ["positions", "Positions"], ["weather", "Weather"], ["incidents", "Incidents"]] as const;
 type TabId = (typeof TABS)[number][0];
@@ -19,18 +21,29 @@ type TabId = (typeof TABS)[number][0];
 const Empty = ({ what }: { what: string }) => <Text color="secondary">{what} is not available for this race yet.</Text>;
 const Loading = () => <Text color="secondary">Loading</Text>;
 
+const COMPOUND_LETTER: Record<string, string> = { SOFT: "S", MEDIUM: "M", HARD: "H", INTERMEDIATE: "I", WET: "W" };
+
 function Results({ year, round }: { year: number; round: number }) {
   const { data, isLoading } = useRaceResults(year, round);
+  const stints = useTyreStrategy(year, round).data;
+  const stintsOf = useMemo(() => {
+    const m = new Map<string, string>();
+    if (!stints) return m;
+    const by = new Map<string, typeof stints>();
+    for (const s of stints) by.set(s.driverId.toUpperCase(), [...(by.get(s.driverId.toUpperCase()) ?? []), s]);
+    by.forEach((list, code) => m.set(code, list.sort((a, b) => a.stintNumber - b.stintNumber).map((s) => COMPOUND_LETTER[s.compound.toUpperCase()] ?? "?").join(" → ")));
+    return m;
+  }, [stints]);
   if (isLoading) return <Loading />;
   if (!data?.length) return <Empty what="Race result" />;
   return (
     <div style={{ overflowX: "auto" }}>
       <table className="f1-table">
-        <thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Grid</th><th>Laps</th><th>Time / gap</th><th>Pts</th></tr></thead>
+        <thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Grid</th><th>Stints</th><th>Laps</th><th>Time / gap</th><th>Pts</th></tr></thead>
         <tbody>
           {data.map((r) => (
             <tr key={r.driver.code + r.position}>
-              <td>{r.position}</td><td>{r.driver.code}</td><td>{r.driver.team}</td><td>{r.startGrid}</td><td>{r.laps}</td>
+              <td>{r.position}</td><td>{r.driver.code}</td><td>{r.driver.team}</td><td>{r.startGrid}</td><td>{stintsOf.get(r.driver.code.toUpperCase()) ?? ""}</td><td>{r.laps}</td>
               <td>{r.gap ?? r.time ?? r.status}</td><td>{r.points}</td>
             </tr>
           ))}
@@ -67,7 +80,7 @@ function Strategy({ year, round }: { year: number; round: number }) {
   return <Echart option={option} height={Math.max(320, (data?.length ?? 0) * 6)} label="Tyre stints per driver, coloured by compound" />;
 }
 
-function Positions({ year, round }: { year: number; round: number }) {
+function Positions({ year, round, focus }: { year: number; round: number; focus?: LapWindow | null }) {
   const { data, isLoading } = useRacePositions(year, round);
   const c = useChartColours();
   const option = useMemo(() => {
@@ -83,9 +96,9 @@ function Positions({ year, round }: { year: number; round: number }) {
       series: series.map((s) => ({
         type: "line", name: s.driver, showSymbol: false, lineStyle: { color: s.colour, width: 2, type: s.dash ? "dashed" : "solid" }, itemStyle: { color: s.colour },
         data: rows.filter((r) => r.driver_code === s.driver).map((r) => [r.lap_number, r.position]),
-      })),
+      })).map((x, i) => (i === 0 && focus ? { ...x, markArea: { silent: true, itemStyle: { color: c.grid, opacity: 1 }, data: [[{ xAxis: focus.lap_start }, { xAxis: focus.lap_end }]] } } : x)),
     };
-  }, [data, c]);
+  }, [data, c, focus]);
   if (isLoading) return <Loading />;
   if (!option) return <Empty what="Position data" />;
   return <Echart option={option} height={420} label="Race position by lap for every driver" />;
@@ -106,13 +119,15 @@ function Weather({ year, round }: { year: number; round: number }) {
   );
 }
 
-function Incidents({ year, round }: { year: number; round: number }) {
+function Incidents({ year, round, focus }: { year: number; round: number; focus?: LapWindow | null }) {
   const { data, isLoading } = useRaceIncidents(year, round);
   if (isLoading) return <Loading />;
   if (!data?.length) return <Empty what="Incident log" />;
+  const shown = [...data].filter((i) => !focus || (i.lap >= focus.lap_start && i.lap <= focus.lap_end)).sort((a, b) => a.lap - b.lap);
+  if (!shown.length) return <Text color="secondary">No incidents logged in laps {focus!.lap_start} to {focus!.lap_end}.</Text>;
   return (
     <VStack gap={2} as="ol" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-      {[...data].sort((a, b) => a.lap - b.lap).map((i, n) => (
+      {shown.map((i, n) => (
         <li key={n} style={{ display: "flex", gap: 12 }}>
           <Text className="f1-num" weight="semibold" style={{ minWidth: 56 }}>Lap {i.lap}</Text>
           <Text weight="semibold" style={{ minWidth: 72 }}>{i.type}</Text>
@@ -124,20 +139,28 @@ function Incidents({ year, round }: { year: number; round: number }) {
 }
 
 /** Results, Strategy, Positions, Weather and Incidents. Only the active tab mounts, so only its data is requested. */
-export function HubTabs({ year, round }: { year: number; round: number }) {
+export function HubTabs({ year, round, focus, onClearFocus }: { year: number; round: number; focus?: LapWindow | null; onClearFocus?: () => void }) {
   const [tab, setTab] = useState<TabId>("results");
+  // Picking a lap window on the heat strip jumps to the incidents in it.
+  useEffect(() => { if (focus) setTab((t) => (t === "positions" ? t : "incidents")); }, [focus]);
   return (
     <Card padding={4}>
       <VStack gap={4}>
-        <div className="f1-neutral-accent"><TabList value={tab} onChange={(v) => setTab(v as TabId)}>
+        {focus && (tab === "incidents" || tab === "positions") ? (
+          <HStack gap={2} align="center">
+            <Text color="secondary" className="f1-num">Showing laps {focus.lap_start} to {focus.lap_end}</Text>
+            <Button label="Show all laps" size="sm" variant="ghost" onClick={onClearFocus} />
+          </HStack>
+        ) : null}
+        <div className="f1-neutral-accent f1-tabs-scroll"><TabList value={tab} onChange={(v) => setTab(v as TabId)}>
           {TABS.map(([id, label]) => <Tab key={id} value={id} label={label} panelId={`hub-panel-${id}`} />)}
         </TabList></div>
         <div id={`hub-panel-${tab}`} role="tabpanel" style={{ minHeight: 200 }}>
           {tab === "results" && <Results year={year} round={round} />}
           {tab === "strategy" && <Strategy year={year} round={round} />}
-          {tab === "positions" && <Positions year={year} round={round} />}
+          {tab === "positions" && <Positions year={year} round={round} focus={focus} />}
           {tab === "weather" && <Weather year={year} round={round} />}
-          {tab === "incidents" && <Incidents year={year} round={round} />}
+          {tab === "incidents" && <Incidents year={year} round={round} focus={focus} />}
         </div>
       </VStack>
     </Card>

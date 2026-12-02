@@ -15,7 +15,8 @@ export default async function TelemetryLabPage({ params, searchParams }: Props) 
   const drivers = [...new Set((q.drivers ?? "VER,NOR").split(",").map((d) => d.trim().toUpperCase()).filter((d) => /^[A-Z]{3}$/.test(d)))].slice(0, 4);
   const lapN = num(q.lap);
   const start = num(q.start_m), end = num(q.end_m);
-  const list = drivers.length >= 2 ? drivers : ["VER", "NOR"];
+  // One driver (from a driver profile) is kept; the lab adds a partner from the race result.
+  const list = drivers.length ? drivers : ["VER", "NOR"];
   const ref = (q.ref ?? "").toUpperCase();
   const params_: LabParams = {
     drivers: list,

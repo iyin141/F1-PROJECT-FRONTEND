@@ -93,7 +93,7 @@ export type TelemetryChannel = (typeof TELEMETRY_CHANNELS)[number];
 /** Request parameters shared by `telemetry/` and `telemetry/overlay/`. */
 export type TelemetryParams = {
   driver: string;
-  lap?: number;
+  lap?: number | "fastest";
   session?: string;
   start_m?: number;
   end_m?: number;

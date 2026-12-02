@@ -61,10 +61,10 @@ export function CareerTimeline({
   }, [seasons]);
 
   return (
-    <div className="overflow-x-auto bg-[#0A0A0F] pb-12">
+    <div className="overflow-x-auto bg-bg pb-12">
       <table className="w-full min-w-3xl border-collapse text-left">
         <thead>
-          <tr className="border-b border-border-subtle font-mono text-[9px] uppercase tracking-[0.2em] text-white/40">
+          <tr className="border-b border-border-subtle font-mono text-[9px] uppercase tracking-[0.2em] text-text/40">
             <th className="w-0.5 p-0" />
             <th className="px-4 py-3">YEAR</th>
             <th className="px-3 py-3 text-right">W</th>
@@ -75,7 +75,7 @@ export function CareerTimeline({
             <th className="px-4 py-3 text-right">TITLE</th>
           </tr>
         </thead>
-        <tbody ref={bodyRef} className="divide-y divide-white/5">
+        <tbody ref={bodyRef} className="divide-y divide-text/5">
           {seasons.map((season) => {
             const selected = selectedYear === season.year;
             return (
@@ -88,7 +88,7 @@ export function CareerTimeline({
                 />
                 {selected && (
                   <tr>
-                    <td colSpan={8} className="p-0 border-b border-border-subtle pb-6 bg-[#0A0A0F]">
+                    <td colSpan={8} className="p-0 border-b border-border-subtle pb-6 bg-bg">
                       <SeasonBreakdown
                         year={selectedYear}
                         season={seasonData}

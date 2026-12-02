@@ -45,18 +45,28 @@ export function Bars({ targets }: { targets: Partial<Record<ChaosTarget, { proba
   );
 }
 
-/** One cell per 5-lap window; sand intensity = probability relative to the strip's maximum. */
-export function HeatStrip({ data }: { data: LapsChaos }) {
+export type LapWindow = { lap_start: number; lap_end: number };
+
+/** One cell per lap window; sand intensity = probability relative to the strip's maximum. With `onPick`, cells are buttons. */
+export function HeatStrip({ data, onPick, picked }: { data: LapsChaos; onPick?: (w: LapWindow) => void; picked?: LapWindow | null }) {
   const max = Math.max(0.01, ...data.strip.map((v) => v ?? 0));
   return (
     <VStack gap={1}>
-      <svg viewBox={`0 0 ${data.windows.length * 10} 16`} width="100%" height="40" preserveAspectRatio="none" role="img"
-        aria-label={`Risk by lap window; peak ${pct(max)}`}>
+      <svg viewBox={`0 0 ${data.windows.length * 10} 16`} width="100%" height="40" preserveAspectRatio="none" role={onPick ? "group" : "img"}
+        aria-label={`Risk by lap window; peak ${pct(max)}${onPick ? ". Pick a window to see its incidents" : ""}`}>
         {data.windows.map((w, i) => {
           const v = data.strip[i] ?? 0;
+          const on = picked?.lap_start === w.lap_start;
+          const label = `Laps ${w.lap_start} to ${w.lap_end}: ${pct(v)}`;
           return (
-            <rect key={w.window} x={i * 10 + 0.5} width="9" height="16" rx="1.5" fill="var(--color-text-primary)" opacity={0.08 + 0.85 * (v / max)}>
-              <title>{`Laps ${w.lap_start} to ${w.lap_end}: ${pct(v)}`}</title>
+            <rect key={w.window} x={i * 10 + 0.5} width="9" height="16" rx="1.5" fill="var(--color-text-primary)" opacity={0.08 + 0.85 * (v / max)}
+              stroke={on ? "var(--f1-live)" : "none"} strokeWidth={on ? 1.5 : 0} vectorEffect="non-scaling-stroke"
+              {...(onPick ? {
+                role: "button", tabIndex: 0, "aria-label": label, "aria-pressed": on, style: { cursor: "pointer" },
+                onClick: () => onPick(w),
+                onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(w); } },
+              } : {})}>
+              <title>{label}</title>
             </rect>
           );
         })}
@@ -69,7 +79,13 @@ export function HeatStrip({ data }: { data: LapsChaos }) {
   );
 }
 
-export function ChaosMeter({ year, round }: { year: number; round: number }) {
+function peakWindow(data: LapsChaos) {
+  let best = -1;
+  data.strip.forEach((v, i) => { if (v != null && (best < 0 || v > (data.strip[best] ?? 0))) best = i; });
+  return best < 0 ? null : { ...data.windows[best], p: data.strip[best] ?? 0 };
+}
+
+export function ChaosMeter({ year, round, onPickWindow, picked }: { year: number; round: number; onPickWindow?: (w: LapWindow) => void; picked?: LapWindow | null }) {
   const race = useQuery(v2Queries.raceChaos(year, round));
   const laps = useQuery({
     queryKey: ["v2", "chaos-laps", year, round, "sc_vsc_red"],
@@ -77,6 +93,7 @@ export function ChaosMeter({ year, round }: { year: number; round: number }) {
     refetchInterval: (q) => (isPending(q.state.data) ? 2000 : false),
   });
   const d = race.data;
+  const peak = laps.data && !isPending(laps.data) ? peakWindow(laps.data) : null;
 
   return (
     <Card padding={4}>
@@ -100,7 +117,8 @@ export function ChaosMeter({ year, round }: { year: number; round: number }) {
             <Bars targets={d.targets} />
             <VStack gap={1}>
               <Text weight="semibold">Risk by lap window: safety car, VSC or red flag</Text>
-              {laps.data && !isPending(laps.data) ? <HeatStrip data={laps.data} /> : <OrbStatus phase="searching" message="Loading lap windows" />}
+              {peak ? <Text color="secondary" className="f1-num">Peak: laps {peak.lap_start} to {peak.lap_end} ({pct(peak.p)})</Text> : null}
+              {laps.data && !isPending(laps.data) ? <HeatStrip data={laps.data} onPick={onPickWindow} picked={picked} /> : <OrbStatus phase="searching" message="Loading lap windows" />}
             </VStack>
             {d.model.is_fallback && d.model.fallback_reason ? <Text color="secondary">{d.model.fallback_reason}</Text> : null}
             <Link href="/chaos/model">How is this calculated?</Link>

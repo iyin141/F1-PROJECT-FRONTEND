@@ -6,17 +6,18 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DriverChip } from "@/components/v2/DriverChip";
 import { OrbStatus } from "@/components/v2/OrbStatus";
-import { useRaceResults } from "@/features/race-detail/hooks/useRaceDetail";
+import { useRaceDetail, useRaceResults } from "@/features/race-detail/hooks/useRaceDetail";
 import { isPending } from "@/Lib/api/v2/client";
 import { v2Queries } from "@/Lib/api/v2/queries";
 import { seriesFor } from "@/Lib/v2/palette";
-import { ChaosMeter } from "./components/ChaosMeter";
+import { ChaosMeter, type LapWindow } from "./components/ChaosMeter";
 import { TrackMap, type SectorRange } from "./components/TrackMap";
 
 // Below the fold and pulls in ECharts: keep it out of the first-paint bundle (LCP on the hub).
@@ -31,6 +32,9 @@ const MAX_DRIVERS = 4;
 export function RaceHub({ year, round, title }: { year: number; round: number; title: React.ReactNode }) {
   const router = useRouter();
   const results = useRaceResults(year, round);
+  const race = useRaceDetail(year, round).data;
+  const totalLaps = results.data?.[0]?.laps;
+  const [focus, setFocus] = useState<LapWindow | null>(null);
   const candidates = useMemo(() => {
     const top = results.data?.slice(0, 6).map((r) => ({ code: r.driver.code, team: r.driver.team as string })) ?? [];
     return top.length >= 2 ? top : DEFAULT_DRIVERS.map((code) => ({ code, team: undefined as string | undefined }));
@@ -52,11 +56,20 @@ export function RaceHub({ year, round, title }: { year: number; round: number; t
 
   return (
     <VStack gap={4} padding={4} style={{ maxWidth: 1400, margin: "0 auto" }}>
-      <HStack justify="between" align="center" wrap="wrap" gap={2}>
-        {title}
-        <HStack gap={3} wrap="wrap">
-          <Button label="Telemetry lab" variant="primary" href={`/race/${year}/${round}/telemetry?drivers=${selected.join(",")}&lap=fastest`} />
-          <Link href={`/race/${year}/${round}/3d`}>3D replay</Link>
+      <HStack justify="between" align="end" wrap="wrap" gap={3}>
+        {race ? (
+          <VStack gap={0.5}>
+            <span className="f1-eyebrow">R{String(round).padStart(2, "0")} · {race.shortName} · {year}</span>
+            <Heading level={1}>{race.name}</Heading>
+            <Text color="secondary">
+              {[/unknown/i.test(race.circuit.name) ? race.circuit.city : race.circuit.name, totalLaps ? `${totalLaps} laps` : null].filter(Boolean).join(" · ")}
+              {" · "}pick a segment of the circuit to compare drivers there.
+            </Text>
+          </VStack>
+        ) : title}
+        <HStack gap={2} wrap="wrap" align="center">
+          <Button label="Open telemetry" variant="primary" href={`/race/${year}/${round}/telemetry?drivers=${selected.join(",")}&lap=fastest`} />
+          <Button label="Launch 3D replay" variant="secondary" href={`/race/${year}/${round}/3d`} />
           <Link href={`/race/${year}/${round}/classic`}>Classic view</Link>
         </HStack>
       </HStack>
@@ -90,11 +103,11 @@ export function RaceHub({ year, round, title }: { year: number; round: number; t
         </Card>
         {/* Fixed minimum height so the data-driven card does not shift the layout when it loads. */}
         <div style={{ minHeight: 320 }}>
-          <ChaosMeter year={year} round={round} />
+          <ChaosMeter year={year} round={round} onPickWindow={(w) => setFocus((f) => (f?.lap_start === w.lap_start ? null : w))} picked={focus} />
         </div>
       </div>
 
-      <HubTabs year={year} round={round} />
+      <HubTabs year={year} round={round} focus={focus} onClearFocus={() => setFocus(null)} />
     </VStack>
   );
 }

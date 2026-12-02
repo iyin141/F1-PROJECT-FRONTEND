@@ -273,7 +273,7 @@ export const SprintTab = ({ year, round, upcoming }: RaceTabProps) => {
               key={v}
               onClick={() => startTransition(() => setView(v))}
               className={`rounded-sm px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${
-                view === v ? "bg-red text-white" : "text-text-dim hover:text-text"
+                view === v ? "bg-red text-text" : "text-text-dim hover:text-text"
               }`}
             >
               {v === "shootout" ? "Shootout" : "Sprint Race"}

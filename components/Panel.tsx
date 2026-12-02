@@ -20,7 +20,7 @@ export const Panel = ({ label, title, action, className, children }: PanelProps)
           {label && (
             <span
               className="font-mono text-[11px] uppercase tracking-wide"
-              style={{ color: "rgba(255,255,255,0.40)" }}
+              style={{ color: "hsl(var(--text) / 0.40)" }}
             >
               {label}
             </span>
@@ -28,7 +28,7 @@ export const Panel = ({ label, title, action, className, children }: PanelProps)
           {title && (
             <span
               className="font-mono text-[11px] uppercase tracking-wide"
-              style={{ color: "rgba(255,255,255,0.40)" }}
+              style={{ color: "hsl(var(--text) / 0.40)" }}
             >
               {title}
             </span>

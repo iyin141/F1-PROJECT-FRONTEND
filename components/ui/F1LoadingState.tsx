@@ -15,9 +15,9 @@ const SHIMMER_STYLE = `
 .f1-skeleton {
   background: linear-gradient(
     90deg,
-    rgba(255,255,255,0.03) 25%,
-    rgba(255,255,255,0.07) 50%,
-    rgba(255,255,255,0.03) 75%
+    hsl(var(--text) / 0.03) 25%,
+    hsl(var(--text) / 0.07) 50%,
+    hsl(var(--text) / 0.03) 75%
   );
   background-size: 800px 100%;
   animation: f1-shimmer 1.5s infinite linear;
@@ -63,7 +63,7 @@ function TelemetryVariant() {
           style={{
             display: "flex",
             alignItems: "center",
-            borderBottom: "1px solid rgba(255,255,255,0.04)",
+            borderBottom: "1px solid hsl(var(--text) / 0.04)",
           }}
         >
           <span
@@ -72,7 +72,7 @@ function TelemetryVariant() {
               flexShrink: 0,
               fontFamily: "var(--font-mono, monospace)",
               fontSize: 9,
-              color: "rgba(255,255,255,0.35)",
+              color: "hsl(var(--text) / 0.35)",
               paddingLeft: 4,
             }}
           >

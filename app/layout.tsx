@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, DM_Mono, DM_Sans, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 
 import { QueryProvider } from "@/_Stores/QueryProvider";
@@ -9,35 +9,32 @@ import RouteTransition from "@/components/animations/RouteTransition";
 
 import "./globals.css";
 
-const bebasNeue = Bebas_Neue({
-  variable: "--font-display-font",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-body-font",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// Vendored in public/fonts (latin, OFL) so builds never depend on Google Fonts being reachable.
+const archivo = localFont({
+  variable: "--font-archivo",
   display: "swap",
+  src: [{ path: "../public/fonts/Archivo-var.woff2", weight: "100 900", style: "normal" }],
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-const dmMono = DM_Mono({
-  variable: "--font-code-font",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const lato = localFont({
+  variable: "--font-lato",
   display: "swap",
+  src: [
+    { path: "../public/fonts/Lato-400.woff2", weight: "400", style: "normal" },
+    { path: "../public/fonts/Lato-700.woff2", weight: "700", style: "normal" },
+  ],
+});
+
+const splineMono = localFont({
+  variable: "--font-spline-mono",
+  display: "swap",
+  src: [{ path: "../public/fonts/SplineSansMono-var.woff2", weight: "400 700", style: "normal" }],
 });
 
 export const metadata: Metadata = {
   title: "F1 Control Room",
-  description: "Dark-first Formula 1 dashboard foundation for season data and race analysis.",
+  description: "Formula 1 telemetry, race analysis, chaos forecasts and stewards decisions.",
 };
 
 export default function RootLayout({
@@ -48,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bebasNeue.variable} ${dmSans.variable} ${inter.variable} ${dmMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${lato.variable} ${splineMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full bg-bg text-text" suppressHydrationWarning>

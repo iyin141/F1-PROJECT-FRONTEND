@@ -11,7 +11,7 @@ import { OrbStatus } from "@/components/v2/OrbStatus";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 import type { AskBody, AssistantCitation } from "@/Lib/api/v2/payloads";
 import { AnswerText } from "./components/AnswerText";
-import { CitationPanel } from "./components/CitationPanel";
+import { CitationAside, CitationPanel } from "./components/CitationPanel";
 import { useAsk, type Turn } from "./useAsk";
 
 const THIS_YEAR = new Date().getFullYear();
@@ -60,7 +60,7 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
 
           {turn.citations && turn.citations.length > 0 ? (
             <VStack gap={1} as="section" aria-label="Sources">
-              <Text weight="semibold">Sources</Text>
+              <Text weight="semibold">{turn.citations.length} {turn.citations.length === 1 ? "source" : "sources"}{done?.grounded ? ", checked against the answer" : ""}</Text>
               <VStack gap={1} as="ol" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {turn.citations.map((c) => (
                   <li key={c.id}>
@@ -106,13 +106,22 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
 
 /** `/stewards`: chat over the rules and stewards' decisions, streamed, with source chips and a side panel. */
 export function Stewards() {
-  const { turns, send, retry, cancel, busy } = useAsk();
+  const { turns, send, retry, cancel, reset, busy } = useAsk();
   const reduced = usePrefersReducedMotion();
   const [question, setQuestion] = useState("");
   const [year, setYear] = useState<number | "">("");
   const [round, setRound] = useState<number | "">("");
   const [open, setOpen] = useState<AssistantCitation | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  // At 1024 px and up the source shows in a column beside the chat; below, it opens as a sheet.
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   useEffect(() => { end.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }); }, [turns.length, reduced]);
   const last = turns.at(-1);
@@ -136,11 +145,16 @@ export function Stewards() {
   };
 
   return (
-    <VStack gap={4} padding={4} style={{ maxWidth: 860, margin: "0 auto", minHeight: "100vh" }}>
-      <VStack gap={1}>
-        <Heading level={1}>Ask the stewards</Heading>
-        <Text color="secondary">Answers come only from FIA regulations, stewards&apos; decisions and our race data. Every claim points to its source, and when there is no evidence it says so.</Text>
-      </VStack>
+    <div className="f1-stewards">
+    <VStack gap={4} padding={4} style={{ minHeight: "100vh", minWidth: 0 }}>
+      <HStack justify="between" align="end" wrap="wrap" gap={3}>
+        <VStack gap={1}>
+          <span className="f1-eyebrow">Scope: FIA regulations, stewards&apos; decisions, race data</span>
+          <Heading level={1}>Ask the stewards</Heading>
+          <Text color="secondary">Answers come only from FIA regulations, stewards&apos; decisions and our race data. Every claim points to its source, and when there is no evidence it says so.</Text>
+        </VStack>
+        {turns.length ? <Button label="New thread" variant="secondary" onClick={() => { reset(); setOpen(null); }} /> : null}
+      </HStack>
 
       <div className="f1-sr-only" role="status" aria-live="polite">{announce}</div>
 
@@ -200,7 +214,9 @@ export function Stewards() {
         </VStack>
       </form>
 
-      <CitationPanel citation={open} onClose={() => setOpen(null)} />
+      {!wide ? <CitationPanel citation={open} onClose={() => setOpen(null)} /> : null}
     </VStack>
+    {wide ? <CitationAside citation={open} /> : null}
+    </div>
   );
 }

@@ -102,7 +102,7 @@ export function TrackLoadingSkeleton({ year, className = "", minHeight = 350 }: 
                   height={160}
                   className="pointer-events-none object-contain h-40 w-40"
                   style={{
-                    filter: isDark ? "drop-shadow(0 0 12px rgba(255, 255, 255, 0.15))" : "drop-shadow(0 0 8px rgba(0, 0, 0, 0.05))"
+                    filter: isDark ? "drop-shadow(0 0 12px hsl(var(--text) / 0.15))" : "drop-shadow(0 0 8px rgba(0, 0, 0, 0.05))"
                   }}
                 />
               </motion.div>

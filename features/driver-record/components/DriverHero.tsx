@@ -89,7 +89,7 @@ export function DriverHero({ career, driverCode }: DriverHeroProps) {
       <div className="flex w-full sm:w-auto items-center gap-6 sm:gap-8 pt-4 sm:pt-0 border-t border-border-subtle sm:border-t-0">
         {stats.map((stat, idx) => (
           <div key={stat.label} className="flex flex-col items-start sm:items-end">
-            <div className="font-mono text-sm text-white">
+            <div className="font-mono text-sm text-text">
               {typeof stat.value === "number" ? (
                 <span ref={(el) => {
                   counterRefs.current[idx] = el;
@@ -98,7 +98,7 @@ export function DriverHero({ career, driverCode }: DriverHeroProps) {
                 stat.value
               )}
             </div>
-            <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.2em] text-white/40">
+            <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.2em] text-text/40">
               {stat.label}
             </div>
           </div>

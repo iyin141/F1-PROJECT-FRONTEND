@@ -158,13 +158,13 @@ export const PositionTracker = ({
 
     return (
       <div className="border border-border-subtle bg-panel px-3 py-2 font-mono text-[10px]">
-        <div className="mb-2 uppercase tracking-widest text-white/40">Lap {label}</div>
+        <div className="mb-2 uppercase tracking-widest text-text/40">Lap {label}</div>
         <div className="flex max-h-48 flex-col flex-wrap gap-x-4 gap-y-1 overflow-hidden" style={{ width: Math.min(items.length * 10, 180) }}>
           {items.map((it: any) => (
             <div key={it.code} className="flex items-center gap-2">
               <span className="h-2 w-0.5" style={{ background: it.color }} />
-              <span className="text-white/60">{it.code}</span>
-              <span className="text-white">P{it.pos}</span>
+              <span className="text-text/60">{it.code}</span>
+              <span className="text-text">P{it.pos}</span>
             </div>
           ))}
         </div>
@@ -174,13 +174,13 @@ export const PositionTracker = ({
 
   return (
     <div className="space-y-3">
-      <div ref={ref} className="w-full bg-[#0A0A0F]" style={{ height: CHART_H }}>
+      <div ref={ref} className="w-full bg-bg" style={{ height: CHART_H }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={combined} margin={MARGIN}>
             {/* Horizontal lines only */}
-            <CartesianGrid horizontal={true} vertical={false} stroke="rgba(255,255,255,0.04)" />
-            <XAxis type="number" dataKey="lap" domain={[minLap, maxLap]} tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)', fontFamily: 'var(--font-mono)' }} />
-            <YAxis type="number" domain={[maxPos + 0.5, 0.5]} tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)', fontFamily: 'var(--font-mono)' }} width={24} />
+            <CartesianGrid horizontal={true} vertical={false} stroke="hsl(var(--text) / 0.04)" />
+            <XAxis type="number" dataKey="lap" domain={[minLap, maxLap]} tick={{ fontSize: 10, fill: 'hsl(var(--text) / 0.35)', fontFamily: 'var(--font-mono)' }} />
+            <YAxis type="number" domain={[maxPos + 0.5, 0.5]} tick={{ fontSize: 10, fill: 'hsl(var(--text) / 0.35)', fontFamily: 'var(--font-mono)' }} width={24} />
 
             {/* SC / VSC Bands */}
             {scBands.map((band, i) => (
@@ -226,7 +226,7 @@ export const PositionTracker = ({
                       const last = t.laps[t.laps.length - 1];
                       if (!last) return null;
                       return (
-                        <text key={t.code} x={right + 8} y={yScale(last.pos)} dy="0.32em" style={{ fontSize: 9, fill: t.isSelected ? t.teamColor : 'rgba(255,255,255,0.35)', fontFamily: 'var(--font-mono)' }}>
+                        <text key={t.code} x={right + 8} y={yScale(last.pos)} dy="0.32em" style={{ fontSize: 9, fill: t.isSelected ? t.teamColor : 'hsl(var(--text) / 0.35)', fontFamily: 'var(--font-mono)' }}>
                           {t.code}
                         </text>
                       );
