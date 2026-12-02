@@ -12,14 +12,15 @@ import "./globals.css";
 // Vendored in public/fonts (latin, OFL) so builds never depend on Google Fonts being reachable.
 const archivo = localFont({
   variable: "--font-archivo",
-  display: "swap",
+  // optional, not swap: on a slow first visit text stays in the fallback font instead of re-painting late (LCP budget).
+  display: "optional",
   src: [{ path: "../public/fonts/Archivo-var.woff2", weight: "100 900", style: "normal" }],
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
 const lato = localFont({
   variable: "--font-lato",
-  display: "swap",
+  display: "optional",
   src: [
     { path: "../public/fonts/Lato-400.woff2", weight: "400", style: "normal" },
     { path: "../public/fonts/Lato-700.woff2", weight: "700", style: "normal" },
