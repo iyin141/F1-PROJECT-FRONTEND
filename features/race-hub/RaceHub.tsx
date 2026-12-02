@@ -67,9 +67,12 @@ export function RaceHub({ year, round, title }: { year: number; round: number; t
               {[
                 /unknown/i.test(race.circuit.name) ? race.circuit.city : race.circuit.name,
                 totalLaps ? `${totalLaps} laps` : null,
-                changes ? `${changes} position changes (OpenF1, including pit stops)` : null,
               ].filter(Boolean).join(" · ")}
               {" · "}pick a segment of the circuit to compare drivers there.
+            </Text>
+            {/* Own line with reserved height: the count arrives after load and must not push the hub down. */}
+            <Text color="secondary" className="f1-num" style={{ minHeight: 20 }}>
+              {changes ? `${changes} position changes (OpenF1, including pit stops and penalties)` : " "}
             </Text>
           </VStack>
         ) : title}
