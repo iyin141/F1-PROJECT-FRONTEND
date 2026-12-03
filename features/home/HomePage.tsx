@@ -183,7 +183,7 @@ export const HomePageShell = ({ initialYear }: HomePageShellProps) => {
             nextDisabled={!calendar || !targetRace?.round || targetRace.round >= calendar.length}
           />
         </div>
-        <ThemeToggle />
+        <div className="md:hidden"><ThemeToggle /></div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

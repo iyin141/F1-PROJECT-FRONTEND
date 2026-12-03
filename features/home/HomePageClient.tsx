@@ -36,7 +36,7 @@ export function HomePageClient({ year }: HomePageClientProps) {
           <h1 className="font-display text-3xl font-bold tracking-tight">Race Control</h1>
           <YearNavigator year={year} maxYear={CURRENT_YEAR} onNavigate={onNavigate} />
         </div>
-        <ThemeToggle />
+        <div className="md:hidden"><ThemeToggle /></div>
       </div>
     </main>
   );

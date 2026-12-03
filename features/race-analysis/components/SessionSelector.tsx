@@ -25,7 +25,7 @@ export function SessionSelector({
   drivers,
 }: SessionSelectorProps) {
   return (
-    <div className="sticky top-0 z-20 flex h-[44px] w-auto items-center justify-between border-b border-border-subtle bg-bg">
+    <div className="sticky top-0 md:top-14 z-20 flex h-[44px] w-auto items-center justify-between border-b border-border-subtle bg-bg">
       <div className="flex h-full items-center">
         {availableSessions.map((s) => {
           const isActive = s.code === value;

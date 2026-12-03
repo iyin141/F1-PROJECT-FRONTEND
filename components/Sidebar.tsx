@@ -5,6 +5,7 @@ import { usePathname, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Home, CalendarDays, Flag, Activity, FileText, Menu, BookOpen, Gauge, Box } from "lucide-react";
 import { cn } from "@/Lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const API_DOCS_FALLBACK = "https://api.f1controlroomdocs.com/api/docs/";
 const LAST_RACE = "last-race";
@@ -105,25 +106,38 @@ export const Sidebar = () => {
   return (
     <>
     <MobileNav items={links} />
+    {/* Desktop top bar (wireframes): brand, season, API docs, theme. Page links stay in the sidebar. */}
+    <header className="hidden md:flex fixed inset-x-0 top-0 z-40 h-14 items-center gap-3 border-b border-border-subtle bg-panel px-3">
+      <button
+        onClick={toggle}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        aria-expanded={!collapsed}
+        className="rounded p-1.5 text-text-dim hover:bg-panel-elev hover:text-text"
+      >
+        <Menu size={18} />
+      </button>
+      <Link href="/" aria-label="F1 Control Room home">
+        <img src="/Logo_icon.png" alt="F1 Control Room" className="logo-adapt h-8 w-auto" />
+      </Link>
+      <nav aria-label="Season" className="ml-auto flex items-center gap-1 font-mono text-[12px] tracking-wider">
+        <span className="label-mono mr-1">Season</span>
+        {years.map((y) => (
+          <Link key={y} href={`/season/${y}`} aria-current={currentYear === y ? "true" : undefined}
+            className={cn("rounded px-2 py-1", currentYear === y ? "bg-panel-elev text-text" : "text-text-dim hover:text-text")}>
+            {y}
+          </Link>
+        ))}
+      </nav>
+      <a href={docsUrl} target="_blank" rel="noopener noreferrer"
+        className="flex items-center gap-2 rounded px-2 py-1 font-mono text-[12px] tracking-wider text-text-dim hover:text-text">
+        <BookOpen size={14} />API DOCS
+      </a>
+      <ThemeToggle />
+    </header>
     <aside
-      className="hidden md:flex md:fixed md:inset-y-0 md:left-0 flex-col border-r border-border-subtle bg-panel z-30 transition-[width] duration-200"
+      className="hidden md:flex md:fixed md:top-14 md:bottom-0 md:left-0 flex-col border-r border-border-subtle bg-panel z-30 transition-[width] duration-200"
       style={{ width: collapsed ? WIDTH.closed : WIDTH.open }}
     >
-      <div className={cn("flex items-center gap-3 border-b border-border-subtle py-3", collapsed ? "justify-center px-0" : "px-4")}>
-        <button
-          onClick={toggle}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          aria-expanded={!collapsed}
-          className="rounded p-1.5 text-text-dim hover:bg-panel-elev hover:text-text"
-        >
-          <Menu size={18} />
-        </button>
-        {!collapsed && <img src="/Logo_icon.png" alt="F1 Control Room" className="logo-adapt w-full max-w-[150px]" />}
-      </div>
-      {!collapsed && (
-        <p className="border-b border-border-subtle px-5 py-2 font-mono text-[11px] tracking-wider text-text-dim">All data is from the server</p>
-      )}
-
       <nav className="scrollbar-none flex-1 overflow-x-hidden overflow-y-auto py-3">
         {!collapsed && <div className="px-5 mb-2 label-mono">Navigation</div>}
         {links.map((l) => (
@@ -132,31 +146,6 @@ export const Sidebar = () => {
           </Link>
         ))}
 
-        {!collapsed && (
-          <>
-            <div className="px-5 mt-5 mb-1.5 label-mono">Season</div>
-            <div className="px-5 pb-2">
-              {years.map((y) => (
-                <Link
-                  key={y}
-                  href={`/season/${y}`}
-                  className={cn(
-                    "block py-1.5 font-mono text-[13px] tracking-wider",
-                    pathname.includes(`/season/${y}`) || currentYear === y ? "text-red" : "text-text-dim hover:text-text"
-                  )}
-                >
-                  · {y}
-                </Link>
-              ))}
-            </div>
-          </>
-        )}
-
-        {!collapsed && <div className="px-5 mt-5 mb-1.5 label-mono">External</div>}
-        <a href={docsUrl} target="_blank" rel="noopener noreferrer" title={collapsed ? "API DOCS" : undefined}
-          className={cn(linkBase, linkInactive, collapsed && "mt-4")}>
-          <BookOpen size={16} />{!collapsed && "API DOCS"}
-        </a>
       </nav>
     </aside>
     </>

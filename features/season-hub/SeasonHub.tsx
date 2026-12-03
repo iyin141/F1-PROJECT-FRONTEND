@@ -53,7 +53,7 @@ export const SeasonHubShell = ({ year }: SeasonHubShellProps) => {
           />
         </div>
 
-        <div className="self-start space-y-6 lg:sticky lg:top-6">
+        <div className="self-start space-y-6 lg:sticky lg:top-20">
           <StandingsPanel
             year={effectiveYear}
             drivers={drivers.data}
