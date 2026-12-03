@@ -29,7 +29,7 @@ function stubDriverFromCode(code: string): Driver {
     number: 0,
     firstName: code,
     lastName: "",
-    team: "haas",
+    team: "unknown",
   } as Driver;
 }
 

@@ -10,7 +10,10 @@ export type TeamId =
   | "williams"
   | "rb"
   | "haas"
-  | "sauber";
+  | "sauber"
+  | "audi"
+  | "cadillac"
+  | "unknown";
 
 export type Compound = "soft" | "medium" | "hard" | "inter" | "wet";
 

@@ -14,6 +14,8 @@ export const TEAM_COLOURS: Record<string, string> = {
   RB: "#6692FF",
   Haas: "#B6BABD",
   Sauber: "#52E252",
+  Audi: "#F50537",
+  Cadillac: "#C9BFA5",
 };
 
 /** Accessible fallback when a team is unknown (colour-blind-safe Okabe-Ito subset). */

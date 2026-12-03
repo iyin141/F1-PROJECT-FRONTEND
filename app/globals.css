@@ -139,6 +139,8 @@
     --team-rb: 222 80% 33%;
     --team-haas: 0 0% 90%;
     --team-sauber: 122 100% 39%;
+    --team-audi: 8 100% 50%;
+    --team-cadillac: 45 20% 70%;
 
     /* Typography */
     --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
@@ -147,6 +149,11 @@
   }
 
   :root.dark {
+    /* Same hues, lighter: the light-theme navies are unreadable as text on charcoal. */
+    --team-red-bull: 217 75% 62%;
+    --team-aston-martin: 163 62% 42%;
+    --team-williams: 204 100% 66%;
+    --team-rb: 222 100% 70%;
     /* Surfaces */
     --bg: 228 11% 9%;
     /* #15161A */

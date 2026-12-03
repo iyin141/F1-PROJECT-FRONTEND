@@ -13,7 +13,7 @@ export const generateRaceResults = (year: number, round: number): RaceResult[] =
   const ordered = [...DRIVERS].sort((a, b) => {
     const teamRank: Record<string, number> = {
       "red-bull": 0, "mclaren": 1, "ferrari": 2, "mercedes": 3,
-      "aston-martin": 4, "rb": 5, "haas": 6, "alpine": 7, "williams": 8, "sauber": 9,
+      "aston-martin": 4, "rb": 5, "haas": 6, "alpine": 7, "williams": 8, "sauber": 9, "audi": 9, "cadillac": 10, "unknown": 11,
     };
     return teamRank[a.team] - teamRank[b.team] + (rng() - 0.5) * 3;
   });
