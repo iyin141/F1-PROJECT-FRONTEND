@@ -50,7 +50,7 @@ await check("top bar: theme button switches theme", async () => {
 });
 await check("top bar: API docs link", async () => {
   const href = await page.locator("header a", { hasText: "API DOCS" }).getAttribute("href");
-  if (!href?.includes("/api/docs")) throw new Error("href " + href);
+  if (!href?.includes("/api/docs") && !href?.includes("f1-control-room-docs")) throw new Error("href " + href);
 });
 await check("top bar: season link opens that season", async () => {
   await page.locator('header nav[aria-label="Season"] a', { hasText: "2025" }).click();
