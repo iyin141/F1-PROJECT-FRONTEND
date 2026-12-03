@@ -58,7 +58,7 @@ export default function RootLayout({
           <QueryProvider>
             <div className="flex min-h-screen flex-col md:flex-row">
               <Sidebar />
-              <div className="flex-1 min-w-0 md:pl-[var(--sidebar-w,15rem)] md:transition-[padding] md:duration-200">
+              <div className="flex-1 min-w-0 md:pt-14 md:pl-[var(--sidebar-w,15rem)] md:transition-[padding] md:duration-200">
                 <RouteTransition>
                   {children}
                 </RouteTransition>
