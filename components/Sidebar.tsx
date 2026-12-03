@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, CalendarDays, Flag, Activity, FileText, Menu, BookOpen, Gauge, Box } from "lucide-react";
+import { Home, CalendarDays, Flag, Activity, FileText, Menu, BookOpen, Gauge, Box, Info } from "lucide-react";
 import { cn } from "@/Lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -36,6 +36,7 @@ function navItems(pathname: string, year: number, race: string | null) {
     { href: "/chaos", label: "CHAOS", icon: <Activity size={16} />, active: pathname.startsWith("/chaos") },
     { href: "/stewards", label: "ASK STEWARDS", icon: <FileText size={16} />, active: pathname.startsWith("/stewards") },
     { href: raceHref("/3d"), label: "3D REPLAY", icon: <Box size={16} />, active: inRace(/\/3d/) },
+    { href: "/about", label: "ABOUT", icon: <Info size={16} />, active: pathname.startsWith("/about") },
   ];
 }
 
