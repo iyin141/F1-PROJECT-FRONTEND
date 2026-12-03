@@ -1,9 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { select } from "d3-selection";
-import "d3-transition";
-import { zoom, zoomIdentity, type ZoomBehavior } from "d3-zoom";
 import { line } from "d3-shape";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -39,7 +36,7 @@ function lowerBound(a: number[], d: number) {
 export function TrackMap({ geometry, sectors, series, onSelect }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const gRef = useRef<SVGGElement>(null);
-  const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const resetRef = useRef<((animate: boolean) => void) | null>(null);
   const reduced = usePrefersReducedMotion();
   const [active, setActive] = useState<number | null>(null); // hovered or focused sector
   const [focused, setFocused] = useState(false);
@@ -70,25 +67,32 @@ export function TrackMap({ geometry, sectors, series, onSelect }: Props) {
     };
   }, [xs, ys, dist, bounds, count, geometry.drs_zones]);
 
-  // d3-zoom on the svg; the content group carries the transform.
+  // d3-zoom on the svg; the content group carries the transform. Loaded after first paint: the map itself is plain SVG.
   useEffect(() => {
-    if (!svgRef.current || !gRef.current) return;
-    const svg = select(svgRef.current);
-    const g = select(gRef.current);
-    const z = zoom<SVGSVGElement, unknown>()
-      .scaleExtent([1, 8])
-      .filter((e: Event) => (e.type === "wheel" ? (e as WheelEvent).ctrlKey || (e as WheelEvent).metaKey : !(e as MouseEvent).button))
-      .on("zoom", (e) => g.attr("transform", e.transform.toString()));
-    svg.call(z);
-    zoomRef.current = z;
-    return () => { svg.on(".zoom", null); };
+    const svgEl = svgRef.current;
+    const gEl = gRef.current;
+    if (!svgEl || !gEl) return;
+    let off = false;
+    let cleanup = () => {};
+    void Promise.all([import("d3-selection"), import("d3-zoom"), import("d3-transition")]).then(([{ select }, { zoom, zoomIdentity }]) => {
+      if (off) return;
+      const svg = select(svgEl);
+      const g = select(gEl);
+      const z = zoom<SVGSVGElement, unknown>()
+        .scaleExtent([1, 8])
+        .filter((e: Event) => (e.type === "wheel" ? (e as WheelEvent).ctrlKey || (e as WheelEvent).metaKey : !(e as MouseEvent).button))
+        .on("zoom", (e) => g.attr("transform", e.transform.toString()));
+      svg.call(z);
+      resetRef.current = (animate) => {
+        const s = select(svgEl);
+        (animate ? s.transition().duration(250) : s).call(z.transform as never, zoomIdentity);
+      };
+      cleanup = () => { svg.on(".zoom", null); };
+    });
+    return () => { off = true; cleanup(); };
   }, []);
 
-  const resetZoom = () => {
-    if (!svgRef.current || !zoomRef.current) return;
-    const s = select(svgRef.current);
-    (reduced ? s : s.transition().duration(250)).call(zoomRef.current.transform as never, zoomIdentity);
-  };
+  const resetZoom = () => resetRef.current?.(!reduced);
 
   const colourOf = (i: number) => {
     const win = sectors?.fastest_per_sector.find((f) => f.sector === i + 1)?.driver;

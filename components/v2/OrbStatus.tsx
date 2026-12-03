@@ -1,10 +1,16 @@
 "use client";
 
-import { ThinkingOrb } from "thinking-orbs";
+import dynamic from "next/dynamic";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import type { AssistantPhase } from "@/Lib/api/v2/payloads";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
+
+// The orb only shows while something is working, so it is not part of the first load.
+const ThinkingOrb = dynamic(() => import("thinking-orbs").then((m) => m.ThinkingOrb), {
+  ssr: false,
+  loading: () => <span style={{ width: 20, height: 20 }} />,
+});
 
 const STATE = { queued: "searching", searching: "searching", solving: "solving", composing: "composing", idle: "breathing" } as const;
 
