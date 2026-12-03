@@ -18,7 +18,7 @@ export function DriverHero({ career, driverCode }: DriverHeroProps) {
   const counterRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   const staticDriver = DRIVERS.find((d) => d.code === driverCode);
-  const teamId: TeamId = staticDriver?.team ?? "red-bull";
+  const teamId: TeamId = staticDriver?.team ?? "unknown";
   const team = TEAMS[teamId];
 
   const displayName =

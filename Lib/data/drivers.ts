@@ -11,6 +11,9 @@ export const TEAMS: Record<TeamId, Team> = {
   "rb":           { id: "rb",           name: "Visa Cash App RB",         shortName: "RB",        colorVar: "--team-rb" },
   "haas":         { id: "haas",         name: "MoneyGram Haas F1",        shortName: "Haas",      colorVar: "--team-haas" },
   "sauber":       { id: "sauber",       name: "Stake F1 Team Kick Sauber", shortName: "Sauber",   colorVar: "--team-sauber" },
+  "audi":         { id: "audi",         name: "Audi F1 Team",             shortName: "Audi",      colorVar: "--team-audi" },
+  "cadillac":     { id: "cadillac",     name: "Cadillac F1 Team",         shortName: "Cadillac",  colorVar: "--team-cadillac" },
+  "unknown":      { id: "unknown",      name: "Unknown team",             shortName: "—",         colorVar: "--muted" },
 };
 
 export const DRIVERS: Driver[] = [
@@ -53,8 +56,8 @@ export const DRIVERS: Driver[] = [
   { id: "BEA", code: "BEA", number: 87, firstName: "Oliver",    lastName: "Bearman",    team: "haas" },
 
   // Sauber (Audi from 2026)
-  { id: "HUL", code: "HUL", number: 27, firstName: "Nico",      lastName: "Hülkenberg", team: "sauber" },
-  { id: "BOR", code: "BOR", number: 5,  firstName: "Gabriel",   lastName: "Bortoleto",  team: "sauber" },
+  { id: "HUL", code: "HUL", number: 27, firstName: "Nico",      lastName: "Hülkenberg", team: "audi" },
+  { id: "BOR", code: "BOR", number: 5,  firstName: "Gabriel",   lastName: "Bortoleto",  team: "audi" },
 
   // 2026 entries
   { id: "LIN", code: "LIN", number: 41, firstName: "Arvid",     lastName: "Lindblad",   team: "rb" },
@@ -62,11 +65,11 @@ export const DRIVERS: Driver[] = [
   { id: "CAM", code: "CAM", number: 51, firstName: "Rafael",    lastName: "Camara",     team: "haas" },
 
   // Retained for historical data resolution (2024/2025 stints)
-  { id: "PER", code: "PER", number: 11, firstName: "Sergio",    lastName: "Pérez",      team: "red-bull" },
+  { id: "PER", code: "PER", number: 11, firstName: "Sergio",    lastName: "Pérez",      team: "cadillac" },
   { id: "SAR", code: "SAR", number: 2,  firstName: "Logan",     lastName: "Sargeant",   team: "williams" },
   { id: "RIC", code: "RIC", number: 3,  firstName: "Daniel",    lastName: "Ricciardo",  team: "rb" },
   { id: "MAG", code: "MAG", number: 20, firstName: "Kevin",     lastName: "Magnussen",  team: "haas" },
-  { id: "BOT", code: "BOT", number: 77, firstName: "Valtteri",  lastName: "Bottas",     team: "sauber" },
+  { id: "BOT", code: "BOT", number: 77, firstName: "Valtteri",  lastName: "Bottas",     team: "cadillac" },
   { id: "ZHO", code: "ZHO", number: 24, firstName: "Zhou",      lastName: "Guanyu",     team: "sauber" },
 ];
 

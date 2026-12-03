@@ -51,7 +51,7 @@ export function DriverRecordShell({ driverCode, year }: DriverRecordShellProps) 
   }, [seasons.length]);
 
   const staticDriver = DRIVERS.find((d) => d.code === code);
-  const teamId: TeamId = staticDriver?.team ?? "red-bull";
+  const teamId: TeamId = staticDriver?.team ?? "unknown";
 
   return (
     <main className="page-shell w-full space-y-6 pb-10">

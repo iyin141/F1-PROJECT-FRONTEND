@@ -98,7 +98,7 @@ function findDriver(name: string, constructor?: string): Driver | undefined {
  *  Pass `constructor` so the correct team colour is applied instead of Haas. */
 function stubDriver(name: string, constructor?: string): Driver {
   const parts = name.trim().split(" ");
-  const resolvedTeam = constructor ? (findTeam(constructor)?.id ?? "haas") : "haas";
+  const resolvedTeam = constructor ? (findTeam(constructor)?.id ?? "unknown") : "unknown";
   const code = fold(parts.at(-1) ?? "UNK").slice(0, 3).toUpperCase();
   return {
     id: code, // ids are driver codes everywhere else (laps, telemetry); a name slug never matches them
@@ -133,7 +133,7 @@ function findTeam(constructor: string): Team | undefined {
  *  Uses a neutral muted colour rather than Haas red. */
 function stubTeam(constructor: string): Team {
   return {
-    id: "haas" as TeamId,
+    id: "unknown",
     name: constructor,
     shortName: constructor,
     colorVar: "--muted",
@@ -1348,7 +1348,7 @@ export function adaptReplayFrames(
       const driverCode = row.driver_code;
       if (!driverCode) continue;
       const driver = findDriver(driverCode);
-      const team = (driver?.team ?? "haas") as TeamId;
+      const team = (driver?.team ?? "unknown") as TeamId;
 
       const pitEntry = pitByDriverLap.get(driverCode)?.get(lap);
       const lapDataCompound = lapCompoundByDriverLap.get(driverCode)?.get(lap);
@@ -1430,7 +1430,7 @@ export function adaptReplayFrames(
         driver: driver?.code ?? driverCode.slice(0, 3).toUpperCase(),
         name: driver ? `${driver.firstName} ${driver.lastName}` : driverCode,
         driverNumber: driver?.number,
-        team: (driver?.team ?? "haas") as TeamId,
+        team: (driver?.team ?? "unknown") as TeamId,
         gap: "—",
         interval: "—",
         tyre: stints[stints.length - 1] ?? "medium",
