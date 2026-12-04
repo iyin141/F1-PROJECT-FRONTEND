@@ -229,8 +229,8 @@
 @layer utilities {
   .page-shell {
     margin-inline: auto;
-    padding-inline: clamp(1rem, 3vw, 2rem);
-    padding-block: clamp(1rem, 3vw, 2rem);
+    padding-inline: clamp(1.1rem, 3.3vw, 2.2rem);
+    padding-block: clamp(1.1rem, 3.3vw, 2.2rem);
   }
 
   .panel-scroll {
@@ -342,10 +342,10 @@
   border-radius: 0.25rem;
   background: hsl(var(--panel));
   min-height: 13rem;
-  padding: 1rem;
+  padding: 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.825rem;
   justify-content: center;
 }
 
@@ -363,7 +363,7 @@
 .telemetry-lines,
 .pin-row {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .grid-slots {
@@ -622,4 +622,27 @@
 /* The logo is white type on transparent: flip its lightness on the sand theme, keeping the red's hue. */
 :root:not(.dark) .logo-adapt {
   filter: invert(1) hue-rotate(180deg);
+}
+
+/* Roomier layout: every spacing step is 10% larger. --spacing drives Tailwind; --spacing-N drive Astryx (unlayered, so it wins). */
+@theme {
+  --spacing: 0.275rem;
+}
+:root,
+.v2,
+.v2 [data-astryx-theme] {
+  --spacing-0-5: 0.1375rem;
+  --spacing-1: 0.275rem;
+  --spacing-1-5: 0.4125rem;
+  --spacing-2: 0.55rem;
+  --spacing-3: 0.825rem;
+  --spacing-4: 1.1rem;
+  --spacing-5: 1.375rem;
+  --spacing-6: 1.65rem;
+  --spacing-7: 1.925rem;
+  --spacing-8: 2.2rem;
+  --spacing-9: 2.475rem;
+  --spacing-10: 2.75rem;
+  --spacing-11: 3.025rem;
+  --spacing-12: 3.3rem;
 }

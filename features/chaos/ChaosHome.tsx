@@ -15,7 +15,7 @@ export function ChaosHome({ year, round }: { year: number; round: number | null 
   const name = schedule.data?.find((r) => r.round === chosen)?.name;
 
   return (
-    <VStack gap={4} padding={4} style={{ maxWidth: 1200, margin: "0 auto" }}>
+    <VStack gap={4} padding={4} style={{ width: "100%", maxWidth: 1500, margin: "0 auto" }}>
       <ChaosHeader
         current="preview"
         title="Chaos"
