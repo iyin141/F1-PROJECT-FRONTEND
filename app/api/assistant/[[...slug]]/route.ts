@@ -24,7 +24,7 @@ async function forward(request: Request, slug: string[]) {
     const start = last !== null && Number.isInteger(Number(last)) ? Number(last) + 1 : 0;
     return new Response(sseStream(askEvents(mode), request.signal, start), { headers: SSE_HEADERS });
   }
-  const res = await proxyToBackend(request, `${BACKEND_API_URL}/api/assistant/${slug.join("/")}`);
+  const res = await proxyToBackend(request, `${BACKEND_API_URL}/api/assistant/${slug.join("/")}`, { signVisitor: true });
   const headers = new Headers(res.headers);
   if (res.ok) for (const [k, v] of Object.entries(SSE_HEADERS)) headers.set(k, v);
   return new Response(res.body, { status: res.status, headers });

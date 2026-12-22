@@ -1,8 +1,24 @@
+import { createHmac } from "node:crypto";
 import { BACKEND_API_URL } from "@/Lib/api/config";
 
 export type ProxyOptions = {
   forceInternal?: boolean;
+  /** Send the visitor's IP, signed, so the backend can limit each visitor (Ask the Stewards). */
+  signVisitor?: boolean;
 };
+
+/**
+ * The visitor's IP as this server sees it (the hosting platform sets x-real-ip / x-forwarded-for), signed with the
+ * secret shared with the backend (STEWARDS_VISITOR_SECRET). Every request reaches the backend from this server, so
+ * without this all visitors look like one address to its per-visitor limit. The raw incoming x-forwarded-for is still
+ * never forwarded, and the backend ignores an unsigned or wrongly signed value.
+ */
+export function visitorHeaders(incoming: Headers): Record<string, string> {
+  const secret = process.env.STEWARDS_VISITOR_SECRET ?? "";
+  const ip = (incoming.get("x-real-ip") ?? incoming.get("x-forwarded-for")?.split(",")[0] ?? "").trim();
+  if (!secret || !ip) return {};
+  return { "x-visitor-ip": ip, "x-visitor-sig": createHmac("sha256", secret).update(ip).digest("hex") };
+}
 
 /**
  * Proxy a request to the backend API, injecting a server-only API key when
@@ -25,6 +41,7 @@ export async function proxyToBackend(request: Request, backendUrl: string, opts:
     // Do not forward headers that would leak client-sensitive values
     if (key === "host" || key === "cookie" || key === "authorization" || key === "set-cookie") continue;
     if (key === "x-forwarded-for" || key === "x-real-ip" || key === "connection") continue;
+    if (key === "x-visitor-ip" || key === "x-visitor-sig") continue; // only this server may set them (below)
     // Preserve other headers (content-type, accept, user-agent, etc.)
     forward.set(k, v);
   }
@@ -37,6 +54,8 @@ export async function proxyToBackend(request: Request, backendUrl: string, opts:
   } else if (shouldInject) {
     forward.set("x-api-key", INTERNAL_KEY);
   }
+
+  if (opts.signVisitor) for (const [k, v] of Object.entries(visitorHeaders(incoming))) forward.set(k, v);
 
   const init: RequestInit = {
     method: request.method,
