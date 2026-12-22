@@ -329,6 +329,9 @@ export type AssistantCitation = {
   extract: string;
 };
 
+/** How the answer relates to the question (backend router pipeline, Dec 2026). Older backends send no status. */
+export type AssistantStatus = "answered" | "partial" | "false_premise" | "not_found" | "off_topic" | "degraded";
+
 export type AssistantDone = {
   rounds: number;
   tools_used: string[];
@@ -339,13 +342,27 @@ export type AssistantDone = {
   invalid_citations: string[];
   long_quotes: number;
   cost_usd: number;
+  status?: AssistantStatus;
+  intent?: string | null;
+  /** Years of the documents the answer cites. */
+  years_cited?: number[];
+  /** Passages only, no written answer (daily budget spent or the model unavailable). */
+  degraded?: boolean;
+  /** Replayed from the answer cache. */
+  cached?: boolean;
 };
+
+/** A passage the answer is being written from (sent before the first token). */
+export type AssistantSource = { id: string; label: string; article: string | null; year: number | null; doc_type: string | null; page: number | null };
+
+export type AssistantErrorCode = "auth_expired" | "rate_limited" | "llm_failed" | "internal" | "timeout" | "visitor_limit" | "busy";
 
 export type AssistantEvent =
   | { type: "status"; phase: AssistantPhase; message: string; task_key?: string }
+  | { type: "sources"; items: AssistantSource[] }
   | { type: "token"; text: string }
   | { type: "citations"; citations: AssistantCitation[] }
   | ({ type: "done" } & AssistantDone)
-  | { type: "error"; code: "auth_expired" | "rate_limited" | "llm_failed" | "internal" | "timeout"; message: string };
+  | { type: "error"; code: AssistantErrorCode; message: string };
 
 export type AskBody = { question: string; year?: number; round?: number };

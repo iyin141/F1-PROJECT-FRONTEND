@@ -19,8 +19,26 @@ const YEARS = Array.from({ length: THIS_YEAR - 2017 }, (_, i) => THIS_YEAR - i);
 const ROUNDS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 const TOOL_LABEL: Record<string, string> = {
-  search_documents: "FIA regulations and stewards' decisions",
-  search_race_data: "our race data",
+  search_documents: "the FIA regulations and stewards' decisions",
+  get_article: "the regulations by article number",
+  similar_past_decisions: "past stewards' decisions",
+  get_incidents: "our race control data",
+  get_track_status: "our track status data",
+  get_chaos: "the Chaos Point model",
+};
+
+/** Example questions: each one passed the live test of Dec 22, 2026. Keep them in step with the cases marked
+ * "example" in the backend's api/assistant/evals/regression.jsonl (the backend pre-computes their answers). */
+const EXAMPLES = [
+  "What penalties can the stewards impose on a driver under the 2026 rules?",
+  "What is the penalty for causing a collision?",
+  "Why was car 6 penalised at the 2026 Las Vegas Grand Prix?",
+];
+
+const STATUS_NOTE: Partial<Record<string, { heading: string; text?: string }>> = {
+  false_premise: { heading: "Correction", text: "The question assumes something the sources contradict. Here is what they say." },
+  partial: { heading: "Partly answered", text: "The sources answer part of this question; the answer says which part is missing." },
+  degraded: { heading: "Sources only", text: "The written answer is paused right now (daily limit or maintenance). These are the passages that match your question." },
 };
 const ERROR_HELP: Record<string, { text: string; retry: boolean }> = {
   auth_expired: { text: "The assistant is offline: its Claude login has expired and the operator needs to renew it. Asking again will not help until then.", retry: false },
@@ -29,7 +47,19 @@ const ERROR_HELP: Record<string, { text: string; retry: boolean }> = {
   timeout: { text: "The assistant took too long to answer. Retry, or ask a narrower question.", retry: true },
   internal: { text: "The assistant failed unexpectedly. Retry in a moment.", retry: true },
   network: { text: "The connection failed.", retry: true },
+  visitor_limit: { text: "You have asked several questions in a short time. Wait a minute, then try again.", retry: true },
+  busy: { text: "The assistant is answering other questions right now. Try again in a minute.", retry: true },
 };
+
+/** Seconds since the question was sent, ticking while it runs. */
+function Elapsed({ since }: { since: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <span className="f1-num">{Math.max(0, Math.round((now - since) / 1000))} s</span>;
+}
 
 function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: AssistantCitation) => void; onRetry: () => void }) {
   const { body, done, error } = turn;
@@ -43,7 +73,25 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
       <Card padding={4}>
         <VStack gap={3} aria-busy={turn.running}>
           {turn.running ? (
-            <OrbStatus phase={turn.phase} message={turn.reconnecting ? `Connection dropped, reconnecting (attempt ${turn.reconnecting})` : turn.statusMessage} />
+            <VStack gap={1}>
+              <HStack gap={2} align="center">
+                <OrbStatus phase={turn.phase} message={turn.reconnecting ? `Connection dropped, reconnecting (attempt ${turn.reconnecting})` : turn.statusMessage} />
+                <Text color="secondary"><Elapsed since={turn.startedAt} /></Text>
+              </HStack>
+              {turn.sources && !turn.text ? (
+                <Text color="secondary" style={{ fontSize: "0.9em" }}>
+                  Reading {turn.sources.length} {turn.sources.length === 1 ? "passage" : "passages"}: {turn.sources.slice(0, 4).map((src) => [src.article ? `Article ${src.article}` : src.label, src.year].filter(Boolean).join(" ")).join("; ")}
+                  {turn.sources.length > 4 ? "; and more" : ""}
+                </Text>
+              ) : null}
+            </VStack>
+          ) : null}
+
+          {done?.status && STATUS_NOTE[done.status] ? (
+            <VStack gap={1}>
+              <Heading level={3}>{STATUS_NOTE[done.status]?.heading}</Heading>
+              {STATUS_NOTE[done.status]?.text ? <Text color="secondary">{STATUS_NOTE[done.status]?.text}</Text> : null}
+            </VStack>
           ) : null}
 
           {done?.not_found ? (
@@ -66,7 +114,7 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
                   <li key={c.id}>
                     <HStack gap={2} align="center">
                       <button type="button" className="f1-chip" onClick={() => onOpen(c)} aria-label={`Source ${c.n}: ${c.title}. Open details`}>{c.n}</button>
-                      <Text color="secondary">{c.title}{c.article ? `, Article ${c.article}` : ""}{c.page ? `, page ${c.page}` : ""}</Text>
+                      <Text color="secondary">{c.title}{c.article ? `, Article ${c.article}` : ""}{c.page ? `, page ${c.page}` : ""}{c.year && !c.title.includes(String(c.year)) ? ` (${c.year})` : ""}</Text>
                     </HStack>
                   </li>
                 ))}
@@ -79,7 +127,9 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
 
           {done ? (
             <Text color="secondary" className="f1-num" style={{ fontSize: "0.85em" }}>
-              {done.grounded ? "Grounded in the sources" : "Not fully grounded"} · {done.rounds} {done.rounds === 1 ? "round" : "rounds"} · {done.evidence_items} evidence items · cost ${done.cost_usd.toFixed(3)}
+              {done.grounded ? "Grounded in the sources" : "Not fully grounded"} · {done.evidence_items} evidence items
+              {done.years_cited?.length ? ` · ${done.years_cited.join(", ")} documents` : ""}
+              {done.cached ? " · saved answer" : ` · cost $${done.cost_usd.toFixed(3)}`}
             </Text>
           ) : null}
 
@@ -137,13 +187,6 @@ export function Stewards() {
     setQuestion("");
   };
 
-  const raceStarter = () => {
-    const y = year === "" ? 2024 : year;
-    const r = round === "" ? 8 : round;
-    setYear(y); setRound(r);
-    submit("Was the penalty at this race consistent with past decisions?", y, r);
-  };
-
   return (
     <div className="f1-stewards">
     <VStack gap={4} padding={4} style={{ minHeight: "100vh", minWidth: 0 }}>
@@ -151,7 +194,8 @@ export function Stewards() {
         <VStack gap={1}>
           <span className="f1-eyebrow">Scope: FIA regulations, stewards&apos; decisions, race data</span>
           <Heading level={1}>Ask the stewards</Heading>
-          <Text color="secondary">Answers come only from FIA regulations, stewards&apos; decisions and our race data. Every claim points to its source, and when there is no evidence it says so.</Text>
+          <Text color="secondary">Answers come only from FIA regulations, stewards&apos; decisions and our race data. Every claim points to its source, the code attaches the sources (the model can&apos;t invent one), and when there is no evidence it says so.</Text>
+          <Text color="secondary" style={{ fontSize: "0.9em" }}>Covers the FIA Formula 1 Sporting and Technical Regulations 2022 to 2026 and the 2026 stewards&apos; decisions. Unofficial, not legal advice.</Text>
         </VStack>
         {turns.length ? <Button label="New thread" variant="secondary" onClick={() => { reset(); setOpen(null); }} /> : null}
       </HStack>
@@ -163,11 +207,9 @@ export function Stewards() {
           <VStack gap={3}>
             <Text weight="semibold">Try one of these</Text>
             <HStack gap={2} wrap="wrap">
-              <Button label="What does Article 33.4 say?" variant="secondary" onClick={() => submit("What does Article 33.4 say?")} />
-              <Button label="What is the penalty for causing a collision?" variant="secondary" onClick={() => submit("What is the penalty for causing a collision?")} />
-              <Button label="Was the penalty at this race consistent with past decisions?" variant="secondary" onClick={raceStarter} />
+              {EXAMPLES.map((q) => <Button key={q} label={q} variant="secondary" onClick={() => submit(q, "", "")} />)}
             </HStack>
-            <Text color="secondary">The last one uses the race chosen below (2024 round 8 if none is chosen).</Text>
+            <Text color="secondary">You can also ask for an article by number, for example &ldquo;What does Article B1.9.5 say?&rdquo;</Text>
           </VStack>
         </Card>
       ) : (

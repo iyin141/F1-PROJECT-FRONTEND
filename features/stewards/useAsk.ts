@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ask } from "@/Lib/api/v2/sse";
-import type { AskBody, AssistantCitation, AssistantDone, AssistantPhase } from "@/Lib/api/v2/payloads";
+import type { AskBody, AssistantCitation, AssistantDone, AssistantPhase, AssistantSource } from "@/Lib/api/v2/payloads";
 
 export type TurnError = { code: string; message: string };
 export type Turn = {
@@ -12,15 +12,20 @@ export type Turn = {
   phase: AssistantPhase;
   statusMessage: string;
   text: string;
+  /** Passages the answer is being written from (shown while it is written). */
+  sources: AssistantSource[] | null;
   citations: AssistantCitation[] | null;
   done: AssistantDone | null;
   error: TurnError | null;
   cancelled: boolean;
   reconnecting: number;
+  /** Date.now() when the question was sent, for the elapsed-time display. */
+  startedAt: number;
 };
 
 const fresh = (id: number, body: AskBody): Turn => ({
-  id, body, running: true, phase: "queued", statusMessage: "Sending the question", text: "", citations: null, done: null, error: null, cancelled: false, reconnecting: 0,
+  id, body, running: true, phase: "queued", statusMessage: "Sending the question", text: "", sources: null, citations: null, done: null, error: null, cancelled: false, reconnecting: 0,
+  startedAt: Date.now(),
 });
 
 /** Chat state for the stewards assistant: one turn per question, streamed in place. Tokens are batched per frame. */
@@ -46,6 +51,7 @@ export function useAsk() {
     try {
       for await (const ev of ask(body, { signal: ctl.signal, onReconnect: (n) => patch(id, () => ({ reconnecting: n })) })) {
         if (ev.type === "status") patch(id, () => ({ phase: ev.phase, statusMessage: ev.message, reconnecting: 0 }));
+        else if (ev.type === "sources") patch(id, () => ({ sources: ev.items }));
         else if (ev.type === "token") {
           buffer.current += ev.text;
           if (!raf.current) raf.current = requestAnimationFrame(flush);

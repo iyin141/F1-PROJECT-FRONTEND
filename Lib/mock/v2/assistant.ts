@@ -53,7 +53,7 @@ export function askEvents(mode: Mode): { delay: number; ev: AssistantEvent }[] {
   out.push({ delay: 500, ev: { type: "status", phase: "composing", message: "Writing the answer" } });
   if (mode === "notfound") {
     out.push({ delay: 120, ev: { type: "token", text: "Evidence not found." } }, { delay: 50, ev: { type: "citations", citations: [] } });
-    out.push({ delay: 50, ev: { type: "done", rounds: 2, tools_used: ["search_documents", "search_race_data"], evidence_items: 0, not_found: true, grounded: true, citations: 0, invalid_citations: [], long_quotes: 0, cost_usd: 0.0123 } });
+    out.push({ delay: 50, ev: { type: "done", rounds: 2, tools_used: ["search_documents", "get_incidents"], evidence_items: 0, not_found: true, grounded: true, citations: 0, invalid_citations: [], long_quotes: 0, cost_usd: 0.0123 } });
     return out;
   }
   for (const w of ANSWER.match(/\S+\s*/g) ?? []) out.push({ delay: 45, ev: { type: "token", text: w } });
