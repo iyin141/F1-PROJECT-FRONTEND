@@ -33,7 +33,10 @@ export function chaosPointView(cp: ChaosPoint | undefined): ChaosPointView {
   const of = cp.of_races ?? 0;
   let headline: string | null = null;
   let caption: string;
-  if (cp.value != null && cp.percentile != null) {
+  if (cp.direction === undefined) {
+    // v2.0 backend: `value` is still the raw score (below zero for almost every race), so show the rank only
+    caption = cp.percentile != null ? `More chaotic than ${cp.percentile}% of ${of} races` : `Needs at least 10 other races to compare with (has ${of}).`;
+  } else if (cp.value != null && cp.percentile != null) {
     headline = signed(cp.value);
     const word = cp.direction === "more" ? "more" : cp.direction === "less" ? "less" : "as";
     caption = word === "as"
@@ -42,7 +45,7 @@ export function chaosPointView(cp: ChaosPoint | undefined): ChaosPointView {
   } else {
     caption = `Needs at least 10 other races to compare with (has ${of}).`;
   }
-  const band = cp.value != null && cp.p10 != null && cp.p90 != null ? `Likely range ${signed(cp.p10)} to ${signed(cp.p90)} positions (p10 to p90)` : null;
+  const band = cp.direction !== undefined && cp.value != null && cp.p10 != null && cp.p90 != null ? `Likely range ${signed(cp.p10)} to ${signed(cp.p90)} positions (p10 to p90)` : null;
   const r = cp.race ?? {};
   const checks = [
     r.p_any_neutralisation != null ? `Safety car, VSC or red flag: ${pct(r.p_any_neutralisation)}` : null,

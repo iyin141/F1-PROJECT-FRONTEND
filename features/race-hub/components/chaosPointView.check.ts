@@ -35,6 +35,13 @@ v = chaosPointView({ ...base, value: null, p10: null, p90: null, percentile: nul
 assert.equal(v.headline, null);
 assert.match(v.caption, /at least 10 other races .*\(has 4\)/);
 
+// v2.0 backend (no direction, value is the raw negative score): rank only, never the raw number
+v = chaosPointView({ status: "ok", value: -0.11, p10: -0.15, p90: -0.08, percentile: 87, of_races: 92, validation });
+assert.equal(v.headline, null);
+assert.equal(v.band, null);
+assert.equal(v.caption, "More chaotic than 87% of 92 races");
+assert.ok(!JSON.stringify(v).includes("0.11"));
+
 // before qualifying, not run, old backend
 assert.equal(chaosPointView({ status: "awaiting_grid", value: null, validation }).state, "awaiting_grid");
 assert.match(chaosPointView({ status: "awaiting_grid", value: null, validation }).caption, /qualifying/);
