@@ -355,7 +355,7 @@ export type AssistantDone = {
 /** A passage the answer is being written from (sent before the first token). */
 export type AssistantSource = { id: string; label: string; article: string | null; year: number | null; doc_type: string | null; page: number | null };
 
-export type AssistantErrorCode = "auth_expired" | "rate_limited" | "llm_failed" | "internal" | "timeout" | "visitor_limit" | "busy";
+export type AssistantErrorCode = "auth_expired" | "rate_limited" | "llm_failed" | "internal" | "timeout" | "visitor_limit" | "visitor_daily_limit" | "busy";
 
 export type AssistantEvent =
   | { type: "status"; phase: AssistantPhase; message: string; task_key?: string }

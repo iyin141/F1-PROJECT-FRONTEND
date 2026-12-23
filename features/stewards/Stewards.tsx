@@ -48,6 +48,7 @@ const ERROR_HELP: Record<string, { text: string; retry: boolean }> = {
   internal: { text: "The assistant failed unexpectedly. Retry in a moment.", retry: true },
   network: { text: "The connection failed.", retry: true },
   visitor_limit: { text: "You have asked several questions in a short time. Wait a minute, then try again.", retry: true },
+  visitor_daily_limit: { text: "You have reached today's question limit. The example questions above still answer instantly; try your own questions again tomorrow.", retry: false },
   busy: { text: "The assistant is answering other questions right now. Try again in a minute.", retry: true },
 };
 
@@ -125,9 +126,9 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
           {done?.long_quotes ? <Text color="secondary">Some quotations in this answer are longer than the 300-character limit. Check the source before relying on the wording.</Text> : null}
           {done?.invalid_citations?.length ? <Text color="secondary">The answer referenced {done.invalid_citations.join(", ")}, which are not among its sources. Treat those statements as unverified.</Text> : null}
 
-          {done ? (
+          {done && done.status !== "off_topic" ? (
             <Text color="secondary" className="f1-num" style={{ fontSize: "0.85em" }}>
-              {done.grounded ? "Grounded in the sources" : "Not fully grounded"} · {done.evidence_items} evidence items
+              {done.status === "degraded" ? "Passages only" : done.not_found || done.status === "not_found" ? "Nothing in the sources" : done.grounded ? "Grounded in the sources" : "Not fully grounded"} · {done.evidence_items} evidence items
               {done.years_cited?.length ? ` · ${done.years_cited.join(", ")} documents` : ""}
               {done.cached ? " · saved answer" : ` · cost $${done.cost_usd.toFixed(3)}`}
             </Text>
@@ -135,7 +136,7 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
 
           {error && help ? (
             <VStack gap={2} role="alert">
-              <Text weight="semibold">Something went wrong</Text>
+              <Text weight="semibold">{error.code === "visitor_limit" || error.code === "visitor_daily_limit" || error.code === "busy" ? "Please wait" : "Something went wrong"}</Text>
               <Text>{help.text}</Text>
               {error.code !== "network" ? <Text color="secondary" className="f1-num">Code: {error.code}</Text> : <Text color="secondary">{error.message}</Text>}
               {help.retry ? <div><Button label="Retry" variant="secondary" onClick={onRetry} /></div> : null}
