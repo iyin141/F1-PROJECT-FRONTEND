@@ -19,6 +19,17 @@ test("race hub: clicking a mini-sector opens the telemetry lab with start_m and 
   expect(u.searchParams.get("channels")).toContain("speed");
 });
 
+test("race hub: Chaos Point shows its value, rank and that it is not proven", async ({ page }) => {
+  await page.goto("/race/2024/8");
+  const card = page.getByTestId("chaos-point");
+  await expect(card).toBeVisible();
+  await expect(card.getByText("Not proven").first()).toBeVisible();
+  await expect(card.getByText("+0.06")).toBeVisible(); // centred value, never the raw -0.11
+  await expect(card.getByText(/More chaotic than a typical race: more chaotic than 87% of 92 races/)).toBeVisible();
+  await expect(card.getByText(/hindcast/i)).toBeVisible();
+  await expect(card.getByText("−0.11")).toHaveCount(0);
+});
+
 test("telemetry lab: scrubbing moves the map marker and the readout", async ({ page }) => {
   await page.goto("/race/2024/8/telemetry?drivers=NOR,PIA&lap=fastest");
   const plots = page.locator(".u-over");

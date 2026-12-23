@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
+      - run: npm run test:unit
       - run: npm run build
       # Playwright is pinned here until it is added to devDependencies (then drop --no-save and this pin).
       - run: npm install --no-save --no-audit --no-fund @playwright/test@1.56.1
