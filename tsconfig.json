@@ -37,6 +37,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
+    "**/*.check.ts",
     "e2e",
     "playwright.config.ts",
     "Lib/v2/decimate.check.ts",

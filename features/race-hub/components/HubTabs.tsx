@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -142,8 +142,13 @@ function Incidents({ year, round, focus }: { year: number; round: number; focus?
 /** Results, Strategy, Positions, Weather and Incidents. Only the active tab mounts, so only its data is requested. */
 export function HubTabs({ year, round, focus, onClearFocus }: { year: number; round: number; focus?: LapWindow | null; onClearFocus?: () => void }) {
   const [tab, setTab] = useState<TabId>("results");
-  // Picking a lap window on the heat strip jumps to the incidents in it.
-  useEffect(() => { if (focus) setTab((t) => (t === "positions" ? t : "incidents")); }, [focus]);
+  // Picking a lap window on the heat strip jumps to the incidents in it. Adjusted during render when `focus` changes
+  // (React's pattern for state that follows a prop), not in an effect: the lint rule react-hooks/set-state-in-effect.
+  const [seenFocus, setSeenFocus] = useState(focus);
+  if (focus !== seenFocus) {
+    setSeenFocus(focus);
+    if (focus) setTab((t) => (t === "positions" ? t : "incidents"));
+  }
   return (
     <Card padding={4}>
       <VStack gap={4}>

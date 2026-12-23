@@ -13,6 +13,7 @@ import { Stat } from "@/components/v2/Stat";
 import { api, isPending } from "@/Lib/api/v2/client";
 import { v2Queries } from "@/Lib/api/v2/queries";
 import type { ChaosTarget, LapsChaos } from "@/Lib/api/v2/payloads";
+import { ChaosPointCard } from "./ChaosPointCard";
 
 const BAR_TARGETS: [ChaosTarget, string][] = [
   ["sc_vsc_red", "Safety car, VSC or red flag"],
@@ -101,7 +102,7 @@ export function ChaosMeter({ year, round, onPickWindow, picked }: { year: number
         <HStack justify="between" align="center" gap={2}>
           <Heading level={2}>Chaos meter</Heading>
           {d && !isPending(d) ? (
-            <Badge label={d.model.is_fallback ? "Baseline fallback" : d.model.calibrated ? "Calibrated" : "Uncalibrated"} variant={d.model.is_fallback ? "warning" : "neutral"} />
+            <Badge label={d.model.is_fallback ? "Baseline fallback" : d.model.calibrated ? "Calibrated" : d.model.model === "beta_binomial" ? "Baseline" : "Uncalibrated"} variant={d.model.is_fallback ? "warning" : "neutral"} />
           ) : null}
         </HStack>
         {race.isError ? (
@@ -110,6 +111,7 @@ export function ChaosMeter({ year, round, onPickWindow, picked }: { year: number
           <OrbStatus phase="searching" message={isPending(d) ? "Building predictions for this race" : "Loading chaos meter"} />
         ) : (
           <>
+            <ChaosPointCard cp={d.chaos_point} />
             <VStack gap={1}>
               <Stat value={d.chaos_index.toFixed(2)} caption="Chaos Index: expected disruptive events" />
               <Text className="f1-num" color="secondary">Likely range {d.chaos_index_band.p10.toFixed(1)} to {d.chaos_index_band.p90.toFixed(1)} (p10 to p90)</Text>

@@ -10,6 +10,7 @@
     "gen:api": "openapi-typescript docs/v2-ui/openapi-v2.yaml -o Lib/api/v2/schema.d.ts",
     "build:theme": "astryx theme build styles/theme/f1Theme.ts",
     "typecheck": "tsc --noEmit",
+    "test:unit": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON features/race-hub/components/chaosPointView.check.ts",
     "e2e": "playwright test",
     "perf": "bash scripts/perf.sh"
   },

@@ -1,6 +1,6 @@
 /** Mock chaos payloads: plausible numbers, same shapes as docs/v2/progress/A2-chaos.md. Deterministic. */
 import type {
-  ChaosFactor, ChaosModelBlock, ChaosTarget, CircuitHistory, CircuitSummary, CircuitsSummary, DriverProfile, DriversChaos, LapsChaos, ModelCell,
+  ChaosFactor, ChaosModelBlock, ChaosPoint, ChaosTarget, CircuitHistory, CircuitSummary, CircuitsSummary, DriverProfile, DriversChaos, LapsChaos, ModelCell,
   ModelPage, Prob, RaceChaos, ReliabilityBin,
 } from "@/Lib/api/v2/payloads";
 
@@ -31,8 +31,29 @@ const factor = (target: ChaosTarget, label: string, predicted: number, reference
   text: `${label}: ${Math.round(predicted * 100)}% here vs ${Math.round(reference * 100)}% typical for ${name}; happened in ${k} of ${n} past races at this circuit`,
 });
 
+/** Chaos Point v2 block. Default mock: not proven (the state the page must make plain); MOCK_CHAOS_STATE=validated flips it. */
+const chaosPoint = (): ChaosPoint => {
+  const validated = process.env.MOCK_CHAOS_STATE === "validated";
+  return {
+    status: "ok", stage: "post_race", made_at: "2026-12-22T15:00:00Z", run_id: 7,
+    stage_note: "hindcast: worked out after the race from races before it and the real starting grid, not a forecast made at the time",
+    value: 0.06, p10: 0.02, p90: 0.09, direction: "more",
+    unit: "positions of finishing-order spread compared with a typical race (median of the other forecast races)",
+    raw_value: -0.11, raw_p10: -0.15, raw_p90: -0.08, typical_raw: -0.17, percentile: 87, of_races: 92,
+    note: "more chaotic than this share of 92 forecast races",
+    race: { p_any_neutralisation: 0.79, expected_neutralisations: 1.5, expected_retirements: 3.7, p_winner_from_outside_top3_grid: 0.21 },
+    realised: { surprise_positions: 3.0, percentile: 0.18, drivers_scored: 20, field: 20 },
+    validation: validated
+      ? { validated: true, verdict: "chaos on beat chaos off in 51 of 93 races; mean log-score gain 0.0166 per driver, one-sided p = 0.0045", evaluated_races: 93, run_id: 9 }
+      : { validated: false, verdict: "not evaluated yet (manage.py chaos_rolling)", evaluated_races: null, run_id: null },
+  };
+};
+
 export function raceChaos(year: number, round: number): RaceChaos {
   return {
+    payload_version: 2,
+    forecast: { stage: "post_race", grid_source: "race_result", entry_source: "race_result", note: "the race has been run" },
+    chaos_point: chaosPoint(),
     meta: { year, round, circuit: "mock-ring", circuit_type: "street" },
     model: block(), targets: RACE, chaos_index: 2.31, chaos_index_band: { p10: 1.4, p90: 3.3, note: "sums of per-entity p10/p90: a wide, conservative band, not a joint interval" },
     index_targets: ["sc_vsc_red", "dnf_mechanical", "dnf_incident"],

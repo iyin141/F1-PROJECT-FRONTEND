@@ -169,7 +169,56 @@ export type ChaosFactor = {
   text: string;
 };
 
+/** When the forecast behind a payload was made (backend payload_version 2). */
+export type ChaosForecast = {
+  stage: "pre_qualifying" | "post_qualifying" | "post_race" | null;
+  grid_source: "qualifying" | "race_result" | "none" | null;
+  entry_source: string | null;
+  note?: string;
+};
+
+export type ChaosValidation = { validated: boolean; verdict: string; evaluated_races: number | null; run_id: number | null };
+
+/**
+ * Chaos Point v2: how much safety cars, crashes and failures are expected to scatter the finishing order, in positions,
+ * compared with a typical race (`value` > 0 = more chaotic than typical). `raw_value` (chaos on minus chaos off) is below
+ * zero for almost every race by construction, so show `value` and `percentile`, never the raw number alone.
+ * `validation.validated` is false until the rolling backtest shows chaos on beating chaos off: say "not proven" then.
+ */
+export type ChaosPoint = {
+  status: "ok" | "awaiting_grid" | "not_run";
+  validation: ChaosValidation;
+  value: number | null;
+  stage?: "post_qualifying" | "post_race";
+  stage_note?: string;
+  made_at?: string;
+  run_id?: number;
+  p10?: number | null;
+  p90?: number | null;
+  direction?: "more" | "less" | "as" | null;
+  unit?: string;
+  raw_value?: number | null;
+  raw_p10?: number | null;
+  raw_p90?: number | null;
+  typical_raw?: number | null;
+  percentile?: number | null;
+  of_races?: number;
+  note?: string;
+  race?: { p_any_neutralisation?: number; expected_neutralisations?: number; expected_retirements?: number; p_winner_from_outside_top3_grid?: number };
+  realised?: { surprise_positions: number; percentile: number; drivers_scored: number; field: number } | null;
+  label?: string;
+};
+
+export type ChaosPosition = {
+  grid: number | null; team: string; pace: number; expected_rank: number; expected_rank_off: number;
+  p_win: number; p_podium: number; p_points: number; p_dnf: number; position_dist: number[];
+};
+
 export type RaceChaos = {
+  /** 2 from the Chaos Point v2 backend; absent on older payloads. */
+  payload_version?: number;
+  forecast?: ChaosForecast;
+  chaos_point?: ChaosPoint;
   meta: { year: number; round: number; circuit: string | null; circuit_type: string | null };
   model: ChaosModelBlock;
   targets: Partial<Record<ChaosTarget, Prob>>;
@@ -185,7 +234,10 @@ export type DriversChaos = {
   model: ChaosModelBlock;
   ranked_by: string;
   note: string;
-  drivers: { driver: string; team: string; targets: Partial<Record<ChaosTarget, Prob>> }[];
+  drivers: { driver: string; team: string; targets: Partial<Record<ChaosTarget, Prob>>; position?: ChaosPosition | null }[];
+  payload_version?: number;
+  forecast?: ChaosForecast;
+  position_source?: { run_id: number; stage: string } | null;
 };
 
 export type LapsChaos = {
