@@ -125,9 +125,9 @@ function TurnView({ turn, onOpen, onRetry }: { turn: Turn; onOpen: (c: Assistant
           {done?.long_quotes ? <Text color="secondary">Some quotations in this answer are longer than the 300-character limit. Check the source before relying on the wording.</Text> : null}
           {done?.invalid_citations?.length ? <Text color="secondary">The answer referenced {done.invalid_citations.join(", ")}, which are not among its sources. Treat those statements as unverified.</Text> : null}
 
-          {done ? (
+          {done && done.status !== "off_topic" ? (
             <Text color="secondary" className="f1-num" style={{ fontSize: "0.85em" }}>
-              {done.grounded ? "Grounded in the sources" : "Not fully grounded"} · {done.evidence_items} evidence items
+              {done.status === "degraded" ? "Passages only" : done.not_found || done.status === "not_found" ? "Nothing in the sources" : done.grounded ? "Grounded in the sources" : "Not fully grounded"} · {done.evidence_items} evidence items
               {done.years_cited?.length ? ` · ${done.years_cited.join(", ")} documents` : ""}
               {done.cached ? " · saved answer" : ` · cost $${done.cost_usd.toFixed(3)}`}
             </Text>
